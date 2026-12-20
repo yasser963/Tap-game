@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>لعبة النقر</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 0; background: #121212; color: #fff;
+    font-family: system-ui, sans-serif; text-align: center;
+    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  }
+  header { padding: 15px; background: #1e1e1e; }
+  h1 { margin: 0; font-size: 20px; }
+  .stats { display: flex; justify-content: space-around; padding: 15px; font-size: 18px; }
+  .score-box, .energy-box { background: #222; padding: 10px 20px; border-radius: 12px; }
+  .click-area {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+  }
+  #tapBtn {
+    width: 200px; height: 200px; border-radius: 50%;
+    background: radial-gradient(circle, #2ea6ff, #1578c9);
+    border: 6px solid #fff3; color: #fff; font-size: 28px; font-weight: bold;
+    box-shadow: 0 0 30px #2ea6ff88; cursor: pointer;
+    transition: transform 0.05s;
+  }
+  #tapBtn:active { transform: scale(0.93); }
+  .shop { padding: 15px; background: #1e1e1e; display: flex; gap: 10px; justify-content: center; }
+  .shop button {
+    padding: 12px 18px; border-radius: 10px; border: none;
+    background: #2ea6ff; color: #fff; font-size: 15px; font-weight: bold;
+  }
+  .shop button:disabled { background: #444; color: #888; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="userName">لعبة النقر</h1>
+</header>
+<div class="stats">
+  <div class="score-box">النقاط: <span id="score">0</span></div>
+  <div class="energy-box">الطاقة: <span id="energy">1000</span></div>
+</div>
+<div class="click-area">
+  <button id="tapBtn">اضغط!</button>
+</div>
+<div class="shop">
+  <button id="upgradeBtn">ترقية (+1) - 50</button>
+</div>
+<script>
+  const tg = window.Telegram.WebApp;
+  tg.expand();
+  if (tg.initDataUnsafe?.user?.first_name) {
+    document.getElementById('userName').innerText = "هلا " + tg.initDataUnsafe.user.first_name;
+  }
+  let score = Number(localStorage.getItem('score')) || 0;
+  let energy = 1000;
+  let tapPower = Number(localStorage.getItem('tapPower')) || 1;
+  const maxEnergy = 1000;
+
+  const scoreEl = document.getElementById('score');
+  const energyEl = document.getElementById('energy');
+  const tapBtn = document.getElementById('tapBtn');
+  const upgradeBtn = document.getElementById('upgradeBtn');
+
+  function updateUI() {
+    scoreEl.innerText = score;
+    energyEl.innerText = energy;
+    localStorage.setItem('score', score);
+    localStorage.setItem('tapPower', tapPower);
+    upgradeBtn.disabled = score < 50;
+  }
+
+  tapBtn.addEventListener('click', () => {
+    if (energy <= 0) return;
+    score += tapPower;
+    energy -= 1;
+    updateUI();
+  });
+
+  upgradeBtn.addEventListener('click', () => {
+    if (score >= 50) {
+      score -= 50;
+      tapPower += 1;
+      upgradeBtn.innerText = `ترقية (+${tapPower}) - 50`;
+      updateUI();
+    }
+  });
+
+  setInterval(() => {
+    if (energy < maxEnergy) {
+      energy += 5;
+      if (energy > maxEnergy) energy = maxEnergy;
+      updateUI();
+    }
+  }, 1000);
+
+  updateUI();
+</script>
+</body>
+</html>
