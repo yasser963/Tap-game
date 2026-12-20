@@ -2,57 +2,99 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Coin Farms - كوين فارمز</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0; padding: 0;
+  html, body {
+    margin: 0; padding: 0; height: 100vh; height: 100dvh;
     background: radial-gradient(circle at 50% 20%, #13294b, #070d18 80%);
     color: #fff; font-family: system-ui, sans-serif; text-align: center;
-    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; overflow: hidden;
   }
-  header { padding: 14px; background: #0b1528cc; border-bottom: 1px solid #38bdf833; }
+  header {
+    padding: 10px 12px; background: #0b1528cc;
+    border-bottom: 1px solid #38bdf833; flex-shrink: 0;
+  }
   h1 {
-    margin: 0; font-size: 22px; font-weight: 900; letter-spacing: 1px;
+    margin: 0; font-size: 21px; font-weight: 900; letter-spacing: 1px;
     background: linear-gradient(90deg, #facc15, #4ade80, #38bdf8);
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  .stats { display: flex; justify-content: space-around; padding: 12px; gap: 10px; }
+  #userName { font-size: 12px; color: #94a3b8; margin-top: 3px; }
+
+  .stats {
+    display: flex; justify-content: space-around; padding: 10px 12px;
+    gap: 10px; flex-shrink: 0;
+  }
   .box {
-    flex: 1; max-width: 48%; background: #0f1c33; border: 1px solid #38bdf844;
-    padding: 10px; border-radius: 14px; font-size: 17px; font-weight: bold;
+    flex: 1; background: #0f1c33; border: 1px solid #38bdf844;
+    padding: 8px 10px; border-radius: 14px; font-size: 16px; font-weight: bold;
     box-shadow: 0 0 15px #00000066;
   }
   .coin-txt { color: #facc15; }
   .energy-txt { color: #4ade80; }
-  .click-area { flex: 1; display: flex; align-items: center; justify-content: center; }
+
+  .click-area {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
   #tapBtn {
-    width: 210px; height: 210px; border-radius: 50%;
+    width: 185px; height: 185px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #fff6b0, #facc15 45%, #b45309);
-    border: 7px solid #fef08a55;
+    border: 6px solid #fef08a55;
     box-shadow: 0 0 45px #facc1588, inset 0 -10px 20px #78350faa;
-    color: #422006; font-size: 30px; font-weight: 900;
+    color: #422006; font-size: 26px; font-weight: 900;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    cursor: pointer; transition: transform 0.05s;
+    cursor: pointer; transition: transform 0.06s;
   }
-  #tapBtn:active { transform: scale(0.92); }
-  #tapBtn span { font-size: 54px; line-height: 1; }
-  .shop { padding: 14px; background: #0b1528cc; display: flex; gap: 10px; justify-content: center; border-top: 1px solid #38bdf833; }
+  #tapBtn:active { transform: scale(0.91); }
+  #tapBtn span { font-size: 46px; line-height: 1.1; }
+
+  .power-badge {
+    position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+    background: #0f1c33cc; border: 1px solid #38bdf855;
+    padding: 5px 14px; border-radius: 999px; font-size: 13px; color: #7dd3fc;
+    font-weight: bold; white-space: nowrap;
+  }
+
+  .shop {
+    padding: 12px 14px calc(20px + env(safe-area-inset-bottom, 0px));
+    background: #0b1528ee; border-top: 1px solid #38bdf833;
+    display: flex; gap: 10px; justify-content: center; flex-shrink: 0;
+  }
   .shop button {
-    padding: 13px 20px; border-radius: 12px; border: none;
+    width: 100%; max-width: 320px;
+    padding: 14px 18px; border-radius: 14px; border: none;
     background: linear-gradient(90deg, #16a34a, #22c55e);
-    color: #fff; font-size: 15px; font-weight: bold;
-    box-shadow: 0 0 18px #22c55e55;
+    color: #fff; font-size: 16px; font-weight: 900;
+    box-shadow: 0 0 18px #22c55e66;
+    cursor: pointer;
   }
-  .shop button:disabled { background: #334155; color: #94a3b8; box-shadow: none; }
+  .shop button:disabled {
+    background: #334155; color: #94a3b8; box-shadow: none; cursor: default;
+  }
+
+  .floating-text {
+    position: fixed; pointer-events: none; z-index: 999;
+    font-size: 28px; font-weight: 900; color: #fef08a;
+    text-shadow: 0 2px 12px #facc15, 0 0 5px #000;
+    transform: translate(-50%, -50%);
+    animation: floatUp 0.75s ease-out forwards;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.85); }
+    100% { opacity: 0; transform: translate(-50%, -130px) scale(1.25); }
+  }
 </style>
 </head>
 <body>
+
 <header>
   <h1>🌱 COIN FARMS 🪙</h1>
-  <div id="userName" style="font-size:13px;color:#94a3b8;margin-top:4px">كوين فارمز</div>
+  <div id="userName">كوين فارمز</div>
 </header>
 
 <div class="stats">
@@ -61,16 +103,18 @@
 </div>
 
 <div class="click-area">
+  <div class="power-badge">قوة النقرة: +<span id="tapPowerView">1</span></div>
   <button id="tapBtn"><span>🪙</span>اجمع!</button>
 </div>
 
 <div class="shop">
-  <button id="upgradeBtn">ترقية (+1) - 50</button>
+  <button id="upgradeBtn">ترقية (+2) - 100</button>
 </div>
 
 <script>
   const tg = window.Telegram.WebApp;
   tg.expand();
+
   if (tg.initDataUnsafe?.user?.first_name) {
     document.getElementById('userName').innerText = "هلا " + tg.initDataUnsafe.user.first_name + " 🌱";
   }
@@ -82,29 +126,55 @@
 
   const scoreEl = document.getElementById('score');
   const energyEl = document.getElementById('energy');
+  const tapPowerView = document.getElementById('tapPowerView');
   const tapBtn = document.getElementById('tapBtn');
   const upgradeBtn = document.getElementById('upgradeBtn');
+
+  function getUpgradeCost() {
+    return tapPower * 100;
+  }
 
   function updateUI() {
     scoreEl.innerText = score;
     energyEl.innerText = energy;
+    tapPowerView.innerText = tapPower;
+
     localStorage.setItem('score', score);
     localStorage.setItem('tapPower', tapPower);
-    upgradeBtn.disabled = score < 50;
+
+    const cost = getUpgradeCost();
+    upgradeBtn.innerText = `ترقية (+${tapPower + 1}) - ${cost}`;
+    upgradeBtn.disabled = score < cost;
   }
 
-  tapBtn.addEventListener('click', () => {
+  function showFloatingText(x, y, text) {
+    const el = document.createElement('div');
+    el.className = 'floating-text';
+    el.innerText = text;
+    el.style.left = (x + (Math.random() * 24 - 12)) + 'px';
+    el.style.top = (y + (Math.random() * 16 - 8)) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 760);
+  }
+
+  tapBtn.addEventListener('click', (e) => {
     if (energy <= 0) return;
+
     score += tapPower;
     energy -= 1;
     updateUI();
+
+    const rect = tapBtn.getBoundingClientRect();
+    const x = e.clientX || (rect.left + rect.width / 2);
+    const y = e.clientY || (rect.top + rect.height / 2);
+    showFloatingText(x, y, `+${tapPower}`);
   });
 
   upgradeBtn.addEventListener('click', () => {
-    if (score >= 50) {
-      score -= 50;
+    const cost = getUpgradeCost();
+    if (score >= cost) {
+      score -= cost;
       tapPower += 1;
-      upgradeBtn.innerText = `ترقية (+${tapPower}) - 50`;
       updateUI();
     }
   });
