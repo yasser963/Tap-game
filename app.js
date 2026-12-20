@@ -7,7 +7,7 @@ if (user && user.first_name) {
   document.getElementById('userName').innerText = "هلا " + user.first_name + " 🌱";
 }
 
-const STATE_KEY = 'cf_state_v3';
+const STATE_KEY = 'cf_state_v40';
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); } catch (e) { saved = null; }
 
@@ -18,7 +18,7 @@ let energy = saved ? Math.min(Number(saved.energy) || maxEnergy, maxEnergy) : ma
 let xp = saved ? Number(saved.xp) || 0 : 0;
 let level = saved ? Number(saved.level) || 1 : 1;
 let lastEnergyTs = saved ? Number(saved.lastEnergyTs) || Date.now() : Date.now();
-let plots = saved && Array.isArray(saved.plots) ? saved.plots : Array.from({ length: 9 }, (_, i) => ({ unlocked: i < 6, seed: null, plantedAt: 0 }));
+let plots = saved && Array.isArray(saved.plots) ? saved.plots : Array.from({ length: 9 }, (_, i) => ({ unlocked: i < 2, seed: null, plantedAt: 0 }));
 let barn = saved && saved.barn ? saved.barn : { sprout: 0, corn: 0, flower: 0, tree: 0 };
 let vip = saved ? Boolean(saved.vip) : false;
 let vipUntil = saved ? Number(saved.vipUntil) || 0 : 0;
@@ -44,6 +44,7 @@ const STAR_PACKS = [
 ];
 
 function isVipActive() { return vip || Date.now() < vipUntil; }
+const PLOT_REQS = [null,null,{level:2,xp:50},{level:4,xp:100},{level:7,xp:500},{level:10,xp:1000},{level:15,xp:2000},{level:20,xp:4000},{level:25,xp:8000}];
 function xpNeeded(lv) { return lv * 100; }
 function getTapCost() { return Math.floor(100 * Math.pow(2.1, tapPower - 1)); }
 function getEnergyCost() { return Math.floor(500 * Math.pow(2.3, Math.floor((maxEnergy - 500) / 250))); }
@@ -129,17 +130,21 @@ tapBtn.addEventListener('click', (e) => {
 });
 
 function renderSeeds() {
-  seedBar.innerHTML = '';
-  Object.keys(SEEDS).forEach(key => {
-    const s = SEEDS[key];
-    const btn = document.createElement('button');
-    btn.className = 'seed-btn' + (selectedSeed === key ? ' selected' : '');
-    btn.innerHTML = s.icon + ' ' + s.name + '<small>' + s.cost + ' عملة • ' + Math.round(s.timeSec / 60) + 'د</small>';
-    btn.onclick = () => { selectedSeed = key; renderSeeds(); };
+  if (!seedBar) return; seedBar.innerHTML = '';
+  Object.keys(SEEDS).forEach(function(key) {
+    var s = SEEDS[key], unlocked = Boolean(seedUnlocked[key]);
+    var btn = document.createElement('button');
+    btn.className = 'seed-btn' + (selectedSeed === key && unlocked ? ' selected' : '');
+    if (!unlocked) {
+      btn.innerHTML = '🔒 ' + s.name + '<small>Lv.' + s.unlockLevel + ' • ' + s.unlockXp + ' XP</small>';
+      btn.style.opacity = '0.65';
+    } else {
+      btn.innerHTML = s.icon + ' ' + s.name + '<small>زرع: ' + s.plantCost + ' XP • بيع: ' + s.sellReward + ' XP</small>';
+    }
+    btn.onclick = function() { if (unlocked) { selectedSeed = key; renderSeeds(); } else buySeed(key); };
     seedBar.appendChild(btn);
   });
 }
-
 function renderFarm() {
   if (!farmGrid) return;
   farmGrid.innerHTML = '';
@@ -329,10 +334,10 @@ function spawnRandomEvent() {
   let caught = false;
   item.onclick = () => {
     caught = true;
-    addXp(50);
+    addXp(20);
     score += 200;
     updateUI();
-    showFloating(x, y, '+50 XP', '#c084fc');
+    showFloating(x, y, '+20 XP', '#c084fc');
     item.remove();
   };
   document.body.appendChild(item);
