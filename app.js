@@ -179,8 +179,24 @@ function switchView(n){
 }
 Object.keys(navBtns).forEach(function(k){ if(navBtns[k]) navBtns[k].onclick=function(){ switchView(k); }; });
 var tc=document.getElementById('tabCoins'), ts=document.getElementById('tabStars');
-if(tc) tc.onclick=function(){ tc.classList.add('active'); if(ts) ts.classList.remove('active'); document.getElementById('coinsMarket').style.display='flex'; document.getElementById('starsMarket').style.display='none'; };
-if(ts) ts.onclick=function(){ ts.classList.add('active'); if(tc) tc.classList.remove('active'); document.getElementById('starsMarket').style.display='flex'; document.getElementById('coinsMarket').style.display='none'; };
+function openStarsTab(){
+  if(ts) ts.classList.add('active');
+  if(tc) tc.classList.remove('active');
+  var sm=document.getElementById('starsMarket'), cm=document.getElementById('coinsMarket');
+  if(sm) sm.style.display='flex';
+  if(cm) cm.style.display='none';
+  renderStars();
+}
+function openCoinsTab(){
+  if(tc) tc.classList.add('active');
+  if(ts) ts.classList.remove('active');
+  var sm=document.getElementById('starsMarket'), cm=document.getElementById('coinsMarket');
+  if(cm) cm.style.display='flex';
+  if(sm) sm.style.display='none';
+  renderMarket();
+}
+if(ts) ts.onclick=openStarsTab;
+if(tc) tc.onclick=openCoinsTab;
 
 function updateUI(){
  var info=levelInfo(totalXp);
@@ -191,7 +207,7 @@ function updateUI(){
  el=document.getElementById('vipView'); if(el) el.innerText='لا';
  el=document.getElementById('xpBar'); if(el) el.style.width=Math.min(100,(info.rem/xpNeed(info.lv))*100)+'%';
  el=document.getElementById('tapPowerView'); if(el) el.innerText=tapPower;
- renderSeeds(); renderFarm(); renderMarket(); renderTasks(); renderInvite();
+ renderSeeds(); renderFarm(); renderMarket(); renderStars(); renderTasks(); renderInvite();
 }
 
 var tapBtn=document.getElementById('tapBtn');
@@ -220,3 +236,65 @@ function spawnEvent(){
 setInterval(spawnEvent,5*60*1000);
 
 tickEnergy(); updateUI();
+
+// ===== متجر النجوم (على اليمين) =====
+var STAR_PACKS = [
+  { id:'s15',  stars:15,  title:'باقة البداية',   desc:'10,000 عملة + 30 XP + فتح حوض إضافي' },
+  { id:'s50',  stars:50,  title:'باقة VIP',       desc:'50,000 عملة + 100 XP + VIP 24 ساعة' },
+  { id:'s150', stars:150, title:'باقة الذهب',     desc:'200,000 عملة + 300 XP + VIP + فتح البذور المتاحة' },
+  { id:'s300', stars:300, title:'المزرعة الأسطورية', desc:'500,000 عملة + 1000 XP + VIP دائم' }
+];
+
+function grantStarPack(p){
+  if (p.id === 's15') {
+    score += 10000; totalXp += 30;
+    var locked = plots.findIndex(function(pl){ return !pl.unlocked; });
+    if (locked !== -1) plots[locked].unlocked = true;
+  } else if (p.id === 's50') {
+    score += 50000; totalXp += 100;
+  } else if (p.id === 's150') {
+    score += 200000; totalXp += 300;
+    var lv = levelInfo(totalXp).lv;
+    Object.keys(SEEDS).forEach(function(k){ if (SEEDS[k].lv <= lv) seedUnlocked[k] = true; });
+  } else if (p.id === 's300') {
+    score += 500000; totalXp += 1000;
+    Object.keys(SEEDS).forEach(function(k){ seedUnlocked[k] = true; });
+    plots.forEach(function(pl){ pl.unlocked = true; });
+  }
+  save(); updateUI();
+}
+
+function renderStars(){
+  var sm = document.getElementById('starsMarket');
+  if (!sm) return;
+  sm.innerHTML = '';
+
+  var head = document.createElement('div');
+  head.className = 'section-title';
+  head.innerHTML = '⭐ ادعم المزرعة واحصل على مكافآت فورية!';
+  sm.appendChild(head);
+
+  STAR_PACKS.forEach(function(p){
+    var card = document.createElement('div');
+    card.className = 'card star-card';
+    card.innerHTML = '<div><h3>⭐ ' + p.title + '</h3><p>' + p.desc + '</p></div>' +
+      '<button class="star">' + p.stars + ' ⭐</button>';
+    card.querySelector('button').onclick = function(){
+      if (tg && tg.showConfirm) {
+        tg.showConfirm('شراء ' + p.title + ' مقابل ' + p.stars + ' نجمة؟', function(ok){
+          if (ok) {
+            grantStarPack(p);
+            if (tg.showAlert) tg.showAlert('تم التفعيل (تجريبي) ✅\n' + p.desc);
+            else alert('تم التفعيل ✅');
+          }
+        });
+      } else {
+        if (confirm('شراء ' + p.title + '؟')) {
+          grantStarPack(p);
+          alert('تم التفعيل (تجريبي) ✅');
+        }
+      }
+    };
+    sm.appendChild(card);
+  });
+}

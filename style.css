@@ -62,3 +62,23 @@ h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 1px;
 .bc-tray { min-height: 112px !important; align-items: center; }
 .bc-piece { justify-content: center; align-content: center; }
 .bc-piece-cell { width: 13px !important; height: 13px !important; }
+
+/* Fix modal visibility (prevents ad popup hanging at bottom) */
+.modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; padding: 16px; }
+.modal.open { display: flex; }
+.modal-box { background: #0f1c33; border: 2px solid #facc15; border-radius: 16px; padding: 18px; width: 100%; max-width: 300px; text-align: center; }
+.modal-box h2 { margin: 0 0 8px; color: #facc15; font-size: 18px; }
+.modal-box p { color: #e2e8f0; font-size: 14px; margin: 8px 0 14px; }
+.modal-box button { width: 100%; padding: 12px; border-radius: 12px; border: none; background: linear-gradient(90deg,#16a34a,#22c55e); color: #fff; font-weight: 900; font-size: 15px; }
+.modal-box button:disabled { background: #334155; color: #94a3b8; }
+
+/* Stars tab highlighted on the right */
+.sub-tabs button.star-tab.active {
+  background: linear-gradient(90deg, #f59e0b, #facc15);
+  color: #422006;
+  border-color: #fef08a;
+  box-shadow: 0 0 12px #facc1588;
+  font-weight: 900;
+}
+.star-card { border-color: #facc1566; background: linear-gradient(180deg,#1a243b,#0f1c33); }
+.star-card h3 { color: #fde68a; }
