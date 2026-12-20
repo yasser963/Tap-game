@@ -58,10 +58,10 @@
  }
  function place(idx,row,col){
   var p=tray[idx]; if(!p||!canFit(p,row,col)) return false;
-  p.cells.forEach(function(rc){ grid[(row+rc[0])*8+(col+rc[1])]=p.color+1; });
+  p.cells.forEach(function(rc){ grid[(row+rc[0])*8+(col+rc[1])]=p.color+1; }); if(typeof playSound==='function') playSound('place');
   score+=p.cells.length*10; tray[idx]=null;
-  var cleared=clearLines(), empty=grid.every(function(v){ return v===0; });
-  if(cleared&&empty){ level++; score+=500; combo++; if(typeof addXp==='function') addXp(2); if(typeof showFloating==='function') showFloating(window.innerWidth/2,window.innerHeight/2,'مستوى '+level+' +2 XP','#fef08a'); refill(); }
+  var cleared=clearLines(), empty=grid.every(function(v){ return v===0; }); if(cleared && typeof playSound==='function') playSound('crush');
+  if(cleared&&empty){ level++; score+=500; combo++; if(typeof playSound==='function') playSound('levelup'); if(typeof addXp==='function') addXp(2); if(typeof showFloating==='function') showFloating(window.innerWidth/2,window.innerHeight/2,'مستوى '+level+' +2 XP','#fef08a'); refill(); }
   else { if(tray.every(function(x){ return x===null; })) refill(); if(!anyMove()) goEl.classList.add('open'); }
   saveB(); render(); return true;
  }

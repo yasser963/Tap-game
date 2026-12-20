@@ -43,7 +43,7 @@ function spendableXp(){ return Math.max(0, totalXp - spentXp); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify({score:score,tapPower:tapPower,maxEnergy:maxEnergy,energy:energy,totalXp:totalXp,spentXp:spentXp,lastEnergyTs:lastEnergyTs,plots:plots,seedUnlocked:seedUnlocked,barn:barn,adsToday:adsToday,adsDate:adsDate,adsBatch:adsBatch,nextBatch:nextBatch,channelDone:channelDone})); }catch(e){} }
 function showToast(m){ if(tg && tg.showAlert) tg.showAlert(m); else alert(m); }
 function showFloating(x,y,t,c){ var d=document.createElement('div'); d.className='floating-text'; d.innerText=t; if(c)d.style.color=c; d.style.left=x+'px'; d.style.top=y+'px'; document.body.appendChild(d); setTimeout(function(){ d.remove(); },700); }
-function addXp(n){ totalXp += Math.floor(n); save(); updateUI(); }
+function addXp(n){ var b=levelInfo(totalXp).lv; totalXp += Math.floor(n); var a=levelInfo(totalXp).lv; if(a>b && typeof playSound==='function') playSound('levelup'); save(); updateUI(); }
 
 function getTapCost(){ return Math.floor(100*Math.pow(2.1,tapPower-1)); }
 function getEnergyCost(){ return Math.floor(500*Math.pow(2.3,Math.floor((maxEnergy-500)/250))); }
@@ -55,7 +55,7 @@ function buySeed(key){
  var lv=levelInfo(totalXp).lv;
  if(lv<s.lv){ showToast('تحتاج المستوى '+s.lv); return; }
  if(spendableXp()<s.uxp){ showToast('تحتاج '+s.uxp+' XP'); return; }
- spentXp+=s.uxp; seedUnlocked[key]=true; selectedSeed=key; save(); updateUI(); showToast('تم فتح '+s.name+' ✅');
+ spentXp+=s.uxp; seedUnlocked[key]=true; selectedSeed=key; if(typeof playSound==='function') playSound('money'); save(); updateUI(); showToast('تم فتح '+s.name+' ✅');
 }
 
 function renderSeeds(){
@@ -83,7 +83,7 @@ function renderFarm(){
    div.onclick=function(){
     if(info.lv<req.lv){ showToast('تحتاج المستوى '+req.lv); return; }
     if(xp<req.xp){ showToast('تحتاج '+req.xp+' XP'); return; }
-    spentXp+=req.xp; plot.unlocked=true; save(); updateUI(); showToast('تم فتح الحوض ✅');
+    spentXp+=req.xp; plot.unlocked=true; if(typeof playSound==='function') playSound('money'); save(); updateUI(); showToast('تم فتح الحوض ✅');
    };
   } else if(!plot.seed){
    div.innerHTML='➕';
@@ -91,14 +91,14 @@ function renderFarm(){
     var s=SEEDS[selectedSeed];
     if(!seedUnlocked[selectedSeed]){ showToast('اختر بذرة مفتوحة'); return; }
     if(spendableXp()<s.plant){ showToast('تحتاج '+s.plant+' XP للزراعة'); return; }
-    spentXp+=s.plant; plot.seed=selectedSeed; plot.plantedAt=Date.now(); save(); updateUI();
+    spentXp+=s.plant; plot.seed=selectedSeed; plot.plantedAt=Date.now(); if(typeof playSound==='function') playSound('plant'); save(); updateUI();
    };
   } else {
    var s=SEEDS[plot.seed], elapsed=Math.floor((now-plot.plantedAt)/1000), left=s.time-elapsed;
    if(left>0) div.innerHTML=s.icon+'<div class="timer">'+left+'ث</div>';
    else {
     div.innerHTML=s.icon+'<div class="ready-label">احصد!</div>';
-    div.onclick=function(){ barn[plot.seed]=(barn[plot.seed]||0)+1; plot.seed=null; plot.plantedAt=0; save(); updateUI(); showFloating(window.innerWidth/2,window.innerHeight/2,'+1 '+s.name,'#4ade80'); };
+    div.onclick=function(){ barn[plot.seed]=(barn[plot.seed]||0)+1; plot.seed=null; plot.plantedAt=0; if(typeof playSound==='function') playSound('harvest'); save(); updateUI(); showFloating(window.innerWidth/2,window.innerHeight/2,'+1 '+s.name,'#4ade80'); };
    }
   }
   fg.appendChild(div);
@@ -107,7 +107,7 @@ function renderFarm(){
 
 function sellCrop(key){
  var s=SEEDS[key], c=barn[key]||0; if(c<=0) return;
- var gain=c*s.sell; totalXp+=gain; barn[key]=0; save(); updateUI(); showFloating(window.innerWidth/2,window.innerHeight/2,'+'+gain+' XP','#c084fc');
+ var gain=c*s.sell; totalXp+=gain; barn[key]=0; if(typeof playSound==='function') playSound('money'); save(); updateUI(); showFloating(window.innerWidth/2,window.innerHeight/2,'+'+gain+' XP','#c084fc');
 }
 
 function renderMarket(){
@@ -123,9 +123,9 @@ function renderMarket(){
  });
  var ut=document.createElement('div'); ut.className='section-title'; ut.innerText='⚡ الترقيات (عملات)'; cm.appendChild(ut);
  var ups=[
-  {t:'ترقية قوة النقرة (+1)',d:'تزيد العملات لكل نقرة',c:getTapCost(),dis:score<getTapCost(),a:function(){ score-=getTapCost(); tapPower++; save(); updateUI(); }},
-  {t:'ترقية سعة الطاقة (+250)',d:'تزيد الحد الأقصى',c:getEnergyCost(),dis:score<getEnergyCost()||maxEnergy>=3000,a:function(){ score-=getEnergyCost(); maxEnergy+=250; energy=maxEnergy; save(); updateUI(); }},
-  {t:'تعبئة الطاقة فوراً',d:'تعبئة كاملة',c:refillCost(),dis:score<refillCost()||energy>=maxEnergy,a:function(){ score-=refillCost(); energy=maxEnergy; save(); updateUI(); }}
+  {t:'ترقية قوة النقرة (+1)',d:'تزيد العملات لكل نقرة',c:getTapCost(),dis:score<getTapCost(),a:function(){ score-=getTapCost(); tapPower++; if(typeof playSound==='function') playSound('money'); save(); updateUI(); }},
+  {t:'ترقية سعة الطاقة (+250)',d:'تزيد الحد الأقصى',c:getEnergyCost(),dis:score<getEnergyCost()||maxEnergy>=3000,a:function(){ score-=getEnergyCost(); maxEnergy+=250; energy=maxEnergy; if(typeof playSound==='function') playSound('money'); save(); updateUI(); }},
+  {t:'تعبئة الطاقة فوراً',d:'تعبئة كاملة',c:refillCost(),dis:score<refillCost()||energy>=maxEnergy,a:function(){ score-=refillCost(); energy=maxEnergy; if(typeof playSound==='function') playSound('money'); save(); updateUI(); }}
  ];
  ups.forEach(function(u){
   var card=document.createElement('div'); card.className='card';
@@ -214,7 +214,7 @@ var tapBtn=document.getElementById('tapBtn');
 if(tapBtn) tapBtn.addEventListener('click',function(e){
  var now=Date.now(); if(now-lastTap<120) return; lastTap=now;
  if(energy<1) return;
- score+=tapPower; energy-=1; save(); updateUI();
+ score+=tapPower; energy-=1; if(typeof playSound==='function') playSound('coin'); save(); updateUI();
  var r=tapBtn.getBoundingClientRect();
  showFloating(e.clientX||r.left+r.width/2, e.clientY||r.top+r.height/2, '+'+tapPower);
 });
