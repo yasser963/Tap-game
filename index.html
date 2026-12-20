@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Coin Farms - كوين فارمز</title>
-<script src="https://telegram.org/js/telegram-web-app.js?v=42"></script>
-<link rel="stylesheet" href="style.css?v=40">
+<title>Coin Farms</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="style.css?v=50">
 </head>
 <body>
 <header>
@@ -30,28 +30,32 @@
   </div>
 
   <div id="farmView" class="view">
-    <div class="farm-top">اشتر بذرة ثم ازرعها هنا، وبعد النمو احصدها للمخزن</div>
+    <div class="farm-top">حوضين مفتوحين بالبداية، والباقي يُفتح بالمستوى + XP</div>
     <div id="farmGrid" class="farm-grid"></div>
     <div id="seedBar" class="seed-bar"></div>
   </div>
 
   <div id="marketView" class="view">
     <div class="sub-tabs">
-      <button id="tabCoins" class="active">🪙 سوق العملات</button>
-      <button id="tabStars">⭐ متجر النجوم</button>
+      <button id="tabCoins" class="active">🪙 السوق (XP)</button>
+      <button id="tabStars">⭐ النجوم</button>
     </div>
     <div id="coinsMarket" class="list"></div>
     <div id="starsMarket" class="list" style="display:none"></div>
   </div>
 
+  <div id="tasksView" class="view">
+    <div class="section-title">📋 المهام</div>
+    <div id="tasksList" class="list"></div>
+  </div>
+
   <div id="inviteView" class="view">
-    <div class="section-title">🎁 دعوة الأصدقاء والمشاركة</div>
-    <div class="farm-top">كل صديق يدخل من رابطك: أنت +2000 عملة و+100 XP، وهو +1000 عملة و+50 XP</div>
-    <div id="refLinkBox" class="ref-box">جاري توليد الرابط...</div>
+    <div class="section-title">🎁 دعوة الأصدقاء</div>
+    <div id="refLinkBox" class="ref-box">جاري...</div>
     <div class="list">
-      <div class="card"><div><h3>📤 مشاركة اللعبة</h3><p>أرسل الرابط لأصدقائك</p></div><button id="shareBtn">مشاركة</button></div>
-      <div class="card"><div><h3>📋 نسخ رابط الدعوة</h3><p>انسخ الرابط وأرسله يدوياً</p></div><button id="copyRefBtn">نسخ</button></div>
-      <div class="card"><div><h3>👥 عدد الإحالات</h3><p>الإحالات المسجلة</p></div><button disabled id="refCountBtn">0</button></div>
+      <div class="card"><div><h3>📤 مشاركة</h3><p>أرسل الرابط</p></div><button id="shareBtn">مشاركة</button></div>
+      <div class="card"><div><h3>📋 نسخ</h3><p>انسخ الرابط</p></div><button id="copyRefBtn">نسخ</button></div>
+      <div class="card"><div><h3>👥 الإحالات</h3><p>المسجلة</p></div><button disabled id="refCountBtn">0</button></div>
     </div>
   </div>
 </div>
@@ -60,10 +64,19 @@
   <button id="navTap" class="active">🪙 اجمع</button>
   <button id="navFarm">🌱 المزرعة</button>
   <button id="navMarket">🛒 السوق</button>
+  <button id="navTasks">📋 المهام</button>
   <button id="navInvite">🎁 دعوة</button>
 </div>
 
-<script src="app.js?v=42"></script>
-<script src="block.js?v=40"></script>
+<div id="adModal" class="modal">
+  <div class="modal-box">
+    <h2>📺 إعلان</h2>
+    <p id="adCountdown">جاري...</p>
+    <button id="closeAdBtn" disabled>انتظر...</button>
+  </div>
+</div>
+
+<script src="app.js?v=50"></script>
+<script src="block.js?v=50"></script>
 </body>
 </html>
