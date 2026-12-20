@@ -7,7 +7,7 @@ if (user && user.first_name) {
   document.getElementById('userName').innerText = "هلا " + user.first_name + " 🌱";
 }
 
-const STATE_KEY = 'cf_state_v40';
+const STATE_KEY = 'cf_state_v41';
 let saved = null;
 try { saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); } catch (e) { saved = null; }
 
@@ -45,6 +45,7 @@ const STAR_PACKS = [
 
 function isVipActive() { return vip || Date.now() < vipUntil; }
 const PLOT_REQS = [null,null,{level:2,xp:50},{level:4,xp:100},{level:7,xp:500},{level:10,xp:1000},{level:15,xp:2000},{level:20,xp:4000},{level:25,xp:8000}];
+function curLabel(c) { return c === 'coin' ? 'عملة' : 'XP'; }
 function xpNeeded(lv) { return lv * 100; }
 function getTapCost() { return Math.floor(100 * Math.pow(2.1, tapPower - 1)); }
 function getEnergyCost() { return Math.floor(500 * Math.pow(2.3, Math.floor((maxEnergy - 500) / 250))); }
@@ -129,8 +130,15 @@ tapBtn.addEventListener('click', (e) => {
   showFloating(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, '+' + tapPower);
 });
 
+
+const PLOT_REQS = [null,null,{level:2,xp:50},{level:4,xp:100},{level:7,xp:500},{level:10,xp:1000},{level:15,xp:2000},{level:20,xp:4000},{level:25,xp:8000}];
+
+
+const PLOT_REQS = [null,null,{level:2,xp:50},{level:4,xp:100},{level:7,xp:500},{level:10,xp:1000},{level:15,xp:2000},{level:20,xp:4000},{level:25,xp:8000}];
+
 function renderSeeds() {
-  if (!seedBar) return; seedBar.innerHTML = '';
+  if (!seedBar) return;
+  seedBar.innerHTML = '';
   Object.keys(SEEDS).forEach(function(key) {
     var s = SEEDS[key], unlocked = Boolean(seedUnlocked[key]);
     var btn = document.createElement('button');
@@ -139,44 +147,75 @@ function renderSeeds() {
       btn.innerHTML = '🔒 ' + s.name + '<small>Lv.' + s.unlockLevel + ' • ' + s.unlockXp + ' XP</small>';
       btn.style.opacity = '0.65';
     } else {
-      btn.innerHTML = s.icon + ' ' + s.name + '<small>زرع: ' + s.plantCost + ' XP • بيع: ' + s.sellReward + ' XP</small>';
+      btn.innerHTML = s.icon + ' ' + s.name + '<small>زرع: ' + s.plantCost + ' ' + curLabel(s.plantCur) + ' • بيع: ' + s.sellReward + ' ' + curLabel(s.sellCur) + '</small>';
     }
     btn.onclick = function() { if (unlocked) { selectedSeed = key; renderSeeds(); } else buySeed(key); };
     seedBar.appendChild(btn);
   });
 }
+
+function buySeed(key) {
+  var s = SEEDS[key];
+  if (seedUnlocked[key]) { selectedSeed = key; renderSeeds(); return; }
+  var lv = computeLevel(totalXp).level;
+  if (lv < s.unlockLevel) { showToast('تحتاج المستوى ' + s.unlockLevel); return; }
+  if (getSpendableXp() < s.unlockXp) { showToast('تحتاج ' + s.unlockXp + ' XP'); return; }
+  spentXp += s.unlockXp;
+  seedUnlocked[key] = true;
+  selectedSeed = key;
+  saveState(); updateUI();
+  showToast('تم فتح بذرة ' + s.name + ' ✅');
+}
+
 function renderFarm() {
   if (!farmGrid) return;
   farmGrid.innerHTML = '';
-  const now = Date.now();
-  plots.forEach((plot, idx) => {
-    const div = document.createElement('div');
+  var now = Date.now();
+  var lvInfo = computeLevel(totalXp);
+  plots.forEach(function(plot, idx) {
+    var div = document.createElement('div');
     div.className = 'plot' + (!plot.unlocked ? ' locked' : '');
     if (!plot.unlocked) {
-      const unlockCost = 1000 * (idx - 5);
-      div.innerHTML = '🔒<div class="timer">' + unlockCost + '</div>';
-      div.onclick = () => { if (score >= unlockCost) { score -= unlockCost; plot.unlocked = true; updateUI(); } };
+      var req = PLOT_REQS[idx] || { level: 25, xp: 8000 };
+      div.innerHTML = '🔒<div style="font-size:10px;color:#facc15">Lv.' + req.level + '</div><div style="font-size:9px">' + req.xp + ' XP</div>';
+      div.onclick = function() {
+        if (lvInfo.level < req.level) { showToast('تحتاج المستوى ' + req.level + ' لفتح الحوض'); return; }
+        if (getSpendableXp() < req.xp) { showToast('تحتاج ' + req.xp + ' XP لفتح الحوض'); return; }
+        spentXp += req.xp;
+        plot.unlocked = true;
+        saveState(); updateUI();
+        showToast('تم فتح الحوض ✅');
+      };
     } else if (!plot.seed) {
       div.innerHTML = '➕';
-      div.onclick = () => {
-        const s = SEEDS[selectedSeed];
-        if (score >= s.cost) { score -= s.cost; plot.seed = selectedSeed; plot.plantedAt = Date.now(); updateUI(); }
+      div.onclick = function() {
+        var s = SEEDS[selectedSeed];
+        if (!seedUnlocked[selectedSeed]) { showToast('اختر بذرة مفتوحة'); return; }
+        if (s.plantCur === 'coin') {
+          if (score < s.plantCost) { showToast('تحتاج ' + s.plantCost + ' عملة'); return; }
+          score -= s.plantCost;
+        } else {
+          if (getSpendableXp() < s.plantCost) { showToast('تحتاج ' + s.plantCost + ' XP للزراعة'); return; }
+          spentXp += s.plantCost;
+        }
+        plot.seed = selectedSeed;
+        plot.plantedAt = Date.now();
+        saveState(); updateUI();
       };
     } else {
-      const s = SEEDS[plot.seed];
-      const speed = isVipActive() ? 2 : 1;
-      const elapsed = Math.floor(((now - plot.plantedAt) / 1000) * speed);
-      const left = s.timeSec - elapsed;
+      var s = SEEDS[plot.seed];
+      var speed = isVipActive() ? 2 : 1;
+      var elapsed = Math.floor(((now - plot.plantedAt) / 1000) * speed);
+      var left = s.timeSec - elapsed;
       if (left > 0) {
         div.innerHTML = s.icon + '<div class="timer">' + left + 'ث</div>';
       } else {
         div.innerHTML = s.icon + '<div class="ready-label">احصد!</div>';
-        div.onclick = () => {
+        div.onclick = function() {
           barn[plot.seed] = (barn[plot.seed] || 0) + 1;
-          addXp(s.xp);
           plot.seed = null;
           plot.plantedAt = 0;
-          updateUI();
+          saveState(); updateUI();
           showFloating(window.innerWidth / 2, window.innerHeight / 2, '+1 ' + s.name, '#4ade80');
         };
       }
@@ -185,55 +224,69 @@ function renderFarm() {
   });
 }
 
+function sellCrop(key) {
+  var s = SEEDS[key];
+  var count = barn[key] || 0;
+  if (count <= 0) return;
+  var totalGross = count * s.sellReward;
+  var totalCost = count * s.plantCost;
+  var totalProfit = Math.max(0, totalGross - totalCost);
+  var gameFee = Math.floor(totalProfit * 0.10);
+  var refFee = referredBy ? Math.floor(totalProfit * 0.10) : 0;
+  var payout = Math.max(0, totalGross - gameFee - refFee);
+  if (s.sellCur === 'coin') { score += payout; }
+  else { totalXp += payout; checkReferralLevel3(); }
+  uplineStats.gameFee += gameFee;
+  uplineStats.refCommission += refFee;
+  barn[key] = 0;
+  saveState(); updateUI();
+  showFloating(window.innerWidth / 2, window.innerHeight / 2, '+' + payout + (s.sellCur === 'coin' ? ' 🪙' : ' XP'), s.sellCur === 'coin' ? '#facc15' : '#c084fc');
+}
+
 function renderMarket() {
   if (!coinsMarket) return;
   coinsMarket.innerHTML = '';
-  const barnTitle = document.createElement('div');
+  var barnTitle = document.createElement('div');
   barnTitle.className = 'section-title';
-  barnTitle.innerText = '🏪 المخزن: 🌱 ' + (barn.sprout || 0) + ' | 🌽 ' + (barn.corn || 0) + ' | 🌻 ' + (barn.flower || 0) + ' | 🌳 ' + (barn.tree || 0);
+  var barnLine = '🏪 المخزن:';
+  Object.keys(SEEDS).forEach(function(k){ barnLine += ' ' + SEEDS[k].icon + ' ' + (barn[k] || 0) + ' |'; });
+  barnTitle.innerText = barnLine;
   coinsMarket.appendChild(barnTitle);
 
-  Object.keys(SEEDS).forEach(key => {
-    const s = SEEDS[key];
-    const count = barn[key] || 0;
-    const card = document.createElement('div');
+  Object.keys(SEEDS).forEach(function(key) {
+    var s = SEEDS[key], count = barn[key] || 0;
+    var profitPer = Math.max(0, s.sellReward - s.plantCost);
+    var card = document.createElement('div');
     card.className = 'card';
-    card.innerHTML = '<div><h3>' + s.icon + ' بيع ' + s.name + '</h3><p>المخزن: ' + count + ' • سعر البيع: ' + s.reward + '</p></div><button ' + (count <= 0 ? 'disabled' : '') + '>بيع (' + count + ')</button>';
-    card.querySelector('button').onclick = () => {
-      if (barn[key] > 0) {
-        const total = barn[key] * s.reward;
-        score += total;
-        barn[key] = 0;
-        updateUI();
-        showFloating(window.innerWidth / 2, window.innerHeight / 2, '+' + total, '#facc15');
-      }
-    };
+    card.innerHTML = '<div><h3>' + s.icon + ' بيع ' + s.name + '</h3>' +
+      '<p>المخزن: ' + count + ' • زرع: ' + s.plantCost + ' ' + curLabel(s.plantCur) + ' • بيع: ' + s.sellReward + ' ' + curLabel(s.sellCur) + ' • ربح: +' + profitPer + '</p></div>' +
+      '<button ' + (count <= 0 ? 'disabled' : '') + '>بيع (' + count + ')</button>';
+    card.querySelector('button').onclick = function(){ sellCrop(key); };
     coinsMarket.appendChild(card);
   });
 
-  const upTitle = document.createElement('div');
+  var upTitle = document.createElement('div');
   upTitle.className = 'section-title';
-  upTitle.innerText = '⚡ الترقيات';
+  upTitle.innerText = '⚡ الترقيات (عملات)';
   coinsMarket.appendChild(upTitle);
 
-  const upgrades = [
-    { title: 'ترقية قوة النقرة (+1)', desc: 'تزيد العملات لكل نقرة', cost: getTapCost(), disabled: score < getTapCost(), action: () => { score -= getTapCost(); tapPower += 1; updateUI(); } },
-    { title: 'ترقية سعة الطاقة (+250)', desc: 'تزيد الحد الأقصى للطاقة', cost: getEnergyCost(), disabled: score < getEnergyCost() || maxEnergy >= 3000, action: () => { score -= getEnergyCost(); maxEnergy += 250; energy = maxEnergy; updateUI(); } },
-    { title: 'تعبئة الطاقة فوراً', desc: 'تعبئة كاملة مقابل عملات', cost: refillCost(), disabled: score < refillCost() || energy >= maxEnergy, action: () => { score -= refillCost(); energy = maxEnergy; updateUI(); } }
+  var upgrades = [
+    { title: 'ترقية قوة النقرة (+1)', desc: 'تزيد العملات لكل نقرة', cost: getTapCost(), disabled: score < getTapCost(), action: function(){ score -= getTapCost(); tapPower += 1; saveState(); updateUI(); } },
+    { title: 'ترقية سعة الطاقة (+250)', desc: 'تزيد الحد الأقصى للطاقة', cost: getEnergyCost(), disabled: score < getEnergyCost() || maxEnergy >= 3000, action: function(){ score -= getEnergyCost(); maxEnergy += 250; energy = maxEnergy; saveState(); updateUI(); } },
+    { title: 'تعبئة الطاقة فوراً', desc: 'تعبئة كاملة مقابل عملات', cost: refillCost(), disabled: score < refillCost() || energy >= maxEnergy, action: function(){ score -= refillCost(); energy = maxEnergy; saveState(); updateUI(); } }
   ];
-
-  upgrades.forEach(u => {
-    const card = document.createElement('div');
+  upgrades.forEach(function(u){
+    var card = document.createElement('div');
     card.className = 'card';
     card.innerHTML = '<div><h3>' + u.title + '</h3><p>' + u.desc + '</p></div><button ' + (u.disabled ? 'disabled' : '') + '>' + u.cost + '</button>';
     card.querySelector('button').onclick = u.action;
     coinsMarket.appendChild(card);
   });
 
-  const resetCard = document.createElement('div');
+  var resetCard = document.createElement('div');
   resetCard.className = 'card';
   resetCard.innerHTML = '<div><h3>🔄 إعادة ضبط المزرعة</h3><p>تصفير كل شي للتجربة</p></div><button style="background:#b91c1c">تصفير</button>';
-  resetCard.querySelector('button').onclick = () => { localStorage.removeItem(STATE_KEY); location.reload(); };
+  resetCard.querySelector('button').onclick = function(){ localStorage.removeItem(STATE_KEY); location.reload(); };
   coinsMarket.appendChild(resetCard);
 }
 
@@ -323,27 +376,26 @@ function initReferral() {
 
 function spawnRandomEvent() {
   if (document.querySelector('.event-item')) return;
-  const item = document.createElement('div');
+  var item = document.createElement('div');
   item.className = 'event-item';
   item.innerText = Math.random() > 0.5 ? '🌱' : '🪙';
-  const pad = 70;
-  const x = pad + Math.random() * (window.innerWidth - pad * 2);
-  const y = pad + Math.random() * (window.innerHeight - pad * 3);
+  var pad = 70;
+  var x = pad + Math.random() * (window.innerWidth - pad * 2);
+  var y = pad + Math.random() * (window.innerHeight - pad * 3);
   item.style.left = x + 'px';
   item.style.top = y + 'px';
-  let caught = false;
-  item.onclick = () => {
+  var caught = false;
+  item.onclick = function() {
     caught = true;
-    addXp(20);
-    score += 200;
+    score += 180;
+    addXp(1);
     updateUI();
-    showFloating(x, y, '+20 XP', '#c084fc');
+    showFloating(x, y, '+1 XP', '#c084fc');
     item.remove();
   };
   document.body.appendChild(item);
-  setTimeout(() => { if (!caught) item.remove(); }, 3000);
+  setTimeout(function() { if (!caught) item.remove(); }, 3000);
 }
-
 setInterval(spawnRandomEvent, 5 * 60 * 1000);
 setInterval(tickEnergy, 1000);
 setInterval(() => { if (views.farm.classList.contains('active')) renderFarm(); }, 1000);
