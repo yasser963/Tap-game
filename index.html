@@ -5,64 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Coin Farms - كوين فارمز</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; height: 100vh; height: 100dvh;
-    background: radial-gradient(circle at 50% 15%, #13294b, #070d18 80%);
-    color: #fff; font-family: system-ui, sans-serif; text-align: center;
-    display: flex; flex-direction: column; overflow: hidden;
-  }
-  header { padding: 7px 12px; background: #0b1528cc; border-bottom: 1px solid #38bdf833; flex-shrink: 0; }
-  h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 1px;
-    background: linear-gradient(90deg, #facc15, #4ade80, #38bdf8);
-    -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .sub-header { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #94a3b8; margin-top: 3px; }
-  .xp-bar-wrap { height: 7px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; border: 1px solid #38bdf833; }
-  #xpBar { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #a855f7, #38bdf8); transition: width 0.25s; }
-  .stats { display: flex; justify-content: space-around; padding: 6px 8px; gap: 6px; flex-shrink: 0; }
-  .box { flex: 1; background: #0f1c33; border: 1px solid #38bdf844; padding: 6px 4px; border-radius: 10px; font-size: 12px; font-weight: bold; }
-  .coin-txt { color: #facc15; } .energy-txt { color: #4ade80; } .xp-txt { color: #c084fc; }
-  .content { flex: 1; min-height: 0; position: relative; overflow-y: auto; display: flex; flex-direction: column; }
-  .view { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: flex-start; padding: 8px; }
-  .view.active { display: flex; }
-  #tapBtn { width: 165px; height: 165px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #fff6b0, #facc15 45%, #b45309);
-    border: 6px solid #fef08a55; box-shadow: 0 0 42px #facc1588, inset 0 -10px 20px #78350faa;
-    color: #422006; font-size: 22px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 35px; }
-  #tapBtn:active { transform: scale(0.91); }
-  #tapBtn span { font-size: 40px; line-height: 1.1; }
-  .power-badge { background: #0f1c33cc; border: 1px solid #38bdf855; padding: 4px 14px; border-radius: 999px; font-size: 12px; color: #7dd3fc; font-weight: bold; margin-top: 4px; }
-  .section-title { font-size: 14px; font-weight: bold; color: #facc15; margin: 8px 0 6px; width: 100%; max-width: 360px; text-align: right; }
-  .farm-top { font-size: 11px; color: #94a3b8; margin-bottom: 6px; }
-  .farm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; width: 100%; max-width: 360px; margin-bottom: 8px; }
-  .plot { aspect-ratio: 1/1; background: #14233c; border: 2px solid #38bdf844; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px; position: relative; cursor: pointer; overflow: hidden; }
-  .plot.locked { background: #0b1220; color: #475569; font-size: 16px; }
-  .plot .timer { position: absolute; bottom: 3px; font-size: 10px; background: #000000aa; padding: 1px 5px; border-radius: 7px; color: #7dd3fc; }
-  .plot .ready-label { position: absolute; bottom: 3px; font-size: 9px; font-weight: bold; background: #16a34a; color: #fff; padding: 1px 5px; border-radius: 7px; }
-  .seed-bar { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 360px; }
-  .seed-btn { flex: 1; min-width: 82px; padding: 6px 4px; border-radius: 9px; border: 1px solid #38bdf855; background: #0f1c33; color: #e2e8f0; font-size: 11px; font-weight: bold; }
-  .seed-btn.selected { border-color: #facc15; background: #2a3b1e; color: #fef08a; }
-  .seed-btn small { display: block; color: #94a3b8; font-weight: normal; font-size: 9px; margin-top: 2px; }
-  .list { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 7px; }
-  .card { background: #0f1c33; border: 1px solid #38bdf844; border-radius: 12px; padding: 9px; display: flex; justify-content: space-between; align-items: center; text-align: right; gap: 6px; }
-  .card h3 { margin: 0; font-size: 13px; color: #f8fafc; }
-  .card p { margin: 2px 0 0; font-size: 11px; color: #94a3b8; }
-  .card button { padding: 7px 10px; border-radius: 9px; border: none; background: linear-gradient(90deg, #16a34a, #22c55e); color: #fff; font-weight: 900; font-size: 12px; white-space: nowrap; }
-  .card button:disabled { background: #334155; color: #94a3b8; }
-  .card button.star { background: linear-gradient(90deg, #f59e0b, #facc15); color: #422006; }
-  .nav { display: flex; background: #0b1528; border-top: 1px solid #38bdf833; padding: 5px 5px calc(6px + env(safe-area-inset-bottom, 0px)); gap: 4px; flex-shrink: 0; }
-  .nav button { flex: 1; padding: 8px 2px; border-radius: 10px; border: none; background: transparent; color: #94a3b8; font-size: 12px; font-weight: bold; }
-  .nav button.active { background: #13294b; color: #facc15; box-shadow: 0 0 10px #38bdf844; }
-  .floating-text { position: fixed; pointer-events: none; z-index: 999; font-size: 24px; font-weight: 900; color: #fef08a; text-shadow: 0 2px 12px #facc15, 0 0 5px #000; transform: translate(-50%, -50%); animation: floatUp 0.75s ease-out forwards; }
-  @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0.85); } 100% { opacity: 0; transform: translate(-50%, -130px) scale(1.25); } }
-  .event-item { position: fixed; z-index: 998; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; background: radial-gradient(circle, #fef08a, #f59e0b); border: 3px solid #fff; box-shadow: 0 0 25px #facc15; animation: bounceEvent 0.6s infinite alternate; }
-  @keyframes bounceEvent { from { transform: scale(0.9) rotate(-8deg); } to { transform: scale(1.08) rotate(8deg); } }
-  .sub-tabs { display: flex; gap: 6px; width: 100%; max-width: 360px; margin-bottom: 6px; }
-  .sub-tabs button { flex: 1; padding: 7px; border-radius: 9px; border: 1px solid #38bdf844; background: #0f1c33; color: #cbd5e1; font-size: 12px; font-weight: bold; }
-  .sub-tabs button.active { background: #1e3a5f; color: #facc15; border-color: #facc15; }
-  .ref-box { width: 100%; max-width: 360px; background: #0f1c33; border: 1px dashed #38bdf866; border-radius: 12px; padding: 10px; font-size: 11px; word-break: break-all; color: #7dd3fc; margin: 6px 0; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
@@ -73,21 +16,25 @@
   </div>
   <div class="xp-bar-wrap"><div id="xpBar"></div></div>
 </header>
+
 <div class="stats">
   <div class="box">العملات: <span id="score" class="coin-txt">0</span></div>
   <div class="box">الطاقة: <span id="energy" class="energy-txt">500</span></div>
   <div class="box">XP: <span id="xpView" class="xp-txt">0</span></div>
 </div>
+
 <div class="content">
   <div id="tapView" class="view active">
     <div class="power-badge">قوة النقرة: +<span id="tapPowerView">1</span></div>
     <button id="tapBtn"><span>🪙</span>اجمع!</button>
   </div>
+
   <div id="farmView" class="view">
     <div class="farm-top">اشتر بذرة ثم ازرعها هنا، وبعد النمو احصدها للمخزن</div>
     <div id="farmGrid" class="farm-grid"></div>
     <div id="seedBar" class="seed-bar"></div>
   </div>
+
   <div id="marketView" class="view">
     <div class="sub-tabs">
       <button id="tabCoins" class="active">🪙 سوق العملات</button>
@@ -96,6 +43,7 @@
     <div id="coinsMarket" class="list"></div>
     <div id="starsMarket" class="list" style="display:none"></div>
   </div>
+
   <div id="inviteView" class="view">
     <div class="section-title">🎁 دعوة الأصدقاء والمشاركة</div>
     <div class="farm-top">كل صديق يدخل من رابطك: أنت +2000 عملة و+100 XP، وهو +1000 عملة و+50 XP</div>
@@ -107,284 +55,14 @@
     </div>
   </div>
 </div>
+
 <div class="nav">
   <button id="navTap" class="active">🪙 اجمع</button>
   <button id="navFarm">🌱 المزرعة</button>
   <button id="navMarket">🛒 السوق</button>
   <button id="navInvite">🎁 دعوة</button>
 </div>
-<script>
-EOFcat << 'EOF' >> index.html
-  const tg = window.Telegram.WebApp;
-  if (tg && tg.expand) tg.expand();
-  const BOT_USERNAME = 'CoinFarmsBot';
-  const user = tg?.initDataUnsafe?.user;
-  if (user?.first_name) {
-    document.getElementById('userName').innerText = "هلا " + user.first_name + " 🌱";
-  }
-  const STATE_KEY = 'cf_state_v3';
-  const saved = JSON.parse(localStorage.getItem(STATE_KEY) || 'null');
-  let score = saved ? saved.score : 0;
-  let tapPower = saved ? saved.tapPower : 1;
-  let maxEnergy = saved ? saved.maxEnergy : 500;
-  let energy = saved ? Math.min(saved.energy, maxEnergy) : maxEnergy;
-  let xp = saved ? saved.xp : 0;
-  let level = saved ? saved.level : 1;
-  let lastEnergyTs = saved ? saved.lastEnergyTs : Date.now();
-  let plots = saved ? saved.plots : Array(9).fill(null).map((_, i) => ({ unlocked: i < 6, seed: null, plantedAt: 0 }));
-  let barn = saved ? saved.barn : { sprout: 0, flower: 0, tree: 0, corn: 0 };
-  let vip = saved ? saved.vip : false;
-  let vipUntil = saved ? saved.vipUntil : 0;
-  let selectedSeed = 'sprout';
-  let lastTapTime = 0;
-  let refCount = saved ? saved.refCount : 0;
-  const SEEDS = {
-    sprout: { name: 'شتلة', icon: '🌱', cost: 100, timeSec: 60, reward: 350, xp: 25 },
-    corn:   { name: 'ذرة', icon: '🌽', cost: 450, timeSec: 180, reward: 1600, xp: 80 },
-    flower: { name: 'عباد شمس', icon: '🌻', cost: 1500, timeSec: 600, reward: 5800, xp: 300 },
-    tree:   { name: 'شجرة كوين', icon: '🌳', cost: 6000, timeSec: 1200, reward: 25000, xp: 1000 }
-  };
-  const STAR_PACKS = [
-    { id: 'p15', stars: 15, title: 'بداية المزرعة', desc: '5,000 عملة + 500 XP' },
-    { id: 'p50', stars: 50, title: 'VIP المزرعة (24 ساعة)', desc: '25,000 عملة + تسريع نمو 2x' },
-    { id: 'p150', stars: 150, title: 'باقة الذهب', desc: '100,000 عملة + 5 بذور شجرة كوين' },
-    { id: 'p300', stars: 300, title: 'مزرعة أسطورية', desc: '250,000 عملة + VIP دائم + تسريع 2x' }
-  ];
-  function isVipActive() { return vip || Date.now() < vipUntil; }
-  function xpNeeded(lv) { return lv * 100; }
-  function getTapCost() { return Math.floor(100 * Math.pow(2.1, tapPower - 1)); }
-  function getEnergyCost() { return Math.floor(500 * Math.pow(2.3, Math.floor((maxEnergy - 500) / 250))); }
-  function refillCost() { return Math.max(300, (maxEnergy - energy) * 2); }
-  function saveState() {
-    localStorage.setItem(STATE_KEY, JSON.stringify({
-      score, tapPower, maxEnergy, energy, xp, level, lastEnergyTs, plots, barn, vip, vipUntil, refCount
-    }));
-  }
-  function addXp(amount) {
-    xp += amount;
-    while (xp >= xpNeeded(level)) {
-      xp -= xpNeeded(level);
-      level += 1;
-      maxEnergy += 100;
-      energy = maxEnergy;
-    }
-    updateUI();
-  }
-  function showFloating(x, y, text, color) {
-    const el = document.createElement('div');
-    el.className = 'floating-text';
-    el.innerText = text;
-    if (color) el.style.color = color;
-    el.style.left = (x + (Math.random() * 22 - 11)) + 'px';
-    el.style.top = (y + (Math.random() * 14 - 7)) + 'px';
-    document.body.appendChild(el);
-    setTimeout(() => el.remove(), 760);
-  }
-  function tickEnergy() {
-    const now = Date.now();
-    const elapsedSec = Math.floor((now - lastEnergyTs) / 1000);
-    if (elapsedSec >= 2) {
-      const gain = Math.floor(elapsedSec / 2);
-      lastEnergyTs += gain * 2000;
-      energy = Math.min(maxEnergy, energy + gain);
-      updateUI();
-    }
-  }
-  const scoreEl = document.getElementById('score');
-  const energyEl = document.getElementById('energy');
-  const xpView = document.getElementById('xpView');
-  const levelView = document.getElementById('levelView');
-  const vipView = document.getElementById('vipView');
-  const xpBar = document.getElementById('xpBar');
-  const tapPowerView = document.getElementById('tapPowerView');
-  function updateUI() {
-    scoreEl.innerText = Math.floor(score);
-    energyEl.innerText = Math.floor(energy);
-    xpView.innerText = xp;
-    levelView.innerText = level;
-    vipView.innerText = isVipActive() ? 'نعم' : 'لا';
-    xpBar.style.width = Math.min(100, (xp / xpNeeded(level)) * 100) + '%';
-    tapPowerView.innerText = tapPower;
-    saveState();
-    renderFarm();
-    renderMarket();
-  }
-  const tapBtn = document.getElementById('tapBtn');
-  tapBtn.addEventListener('click', (e) => {
-    const now = Date.now();
-    if (now - lastTapTime < 120) return;
-    lastTapTime = now;
-    if (energy < 1) return;
-    score += tapPower;
-    energy -= 1;
-    updateUI();
-    const rect = tapBtn.getBoundingClientRect();
-    showFloating(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2, `+${tapPower}`);
-  });
-EOFcat << 'EOF' >> index.html
-  const farmGrid = document.getElementById('farmGrid');
-  const seedBar = document.getElementById('seedBar');
-  function renderSeeds() {
-    seedBar.innerHTML = '';
-    Object.keys(SEEDS).forEach(key => {
-      const s = SEEDS[key];
-      const btn = document.createElement('button');
-      btn.className = 'seed-btn' + (selectedSeed === key ? ' selected' : '');
-      btn.innerHTML = `${s.icon} ${s.name}<small>${s.cost} عملة • ${Math.round(s.timeSec/60)}د</small>`;
-      btn.onclick = () => { selectedSeed = key; renderSeeds(); };
-      seedBar.appendChild(btn);
-    });
-  }
-  function renderFarm() {
-    if (!farmGrid) return;
-    farmGrid.innerHTML = '';
-    const now = Date.now();
-    plots.forEach((plot, idx) => {
-      const div = document.createElement('div');
-      div.className = 'plot' + (!plot.unlocked ? ' locked' : '');
-      if (!plot.unlocked) {
-        const unlockCost = 1000 * (idx - 5);
-        div.innerHTML = `🔒<div class="timer">${unlockCost}</div>`;
-        div.onclick = () => { if (score >= unlockCost) { score -= unlockCost; plot.unlocked = true; updateUI(); } };
-      } else if (!plot.seed) {
-        div.innerHTML = `➕`;
-        div.onclick = () => {
-          const s = SEEDS[selectedSeed];
-          if (score >= s.cost) { score -= s.cost; plot.seed = selectedSeed; plot.plantedAt = Date.now(); updateUI(); }
-        };
-      } else {
-        const s = SEEDS[plot.seed];
-        const speed = isVipActive() ? 2 : 1;
-        const elapsed = Math.floor(((now - plot.plantedAt) / 1000) * speed);
-        const left = s.timeSec - elapsed;
-        if (left > 0) {
-          div.innerHTML = `${s.icon}<div class="timer">${left}ث</div>`;
-        } else {
-          div.innerHTML = `${s.icon}<div class="ready-label">احصد!</div>`;
-          div.onclick = () => {
-            barn[plot.seed] = (barn[plot.seed] || 0) + 1;
-            addXp(s.xp);
-            plot.seed = null;
-            plot.plantedAt = 0;
-            updateUI();
-            showFloating(window.innerWidth / 2, window.innerHeight / 2, `+1 ${s.name}`, '#4ade80');
-          };
-        }
-      }
-      farmGrid.appendChild(div);
-    });
-  }
-  const coinsMarket = document.getElementById('coinsMarket');
-  const starsMarket = document.getElementById('starsMarket');
-  function renderMarket() {
-    if (!coinsMarket) return;
-    coinsMarket.innerHTML = '';
-    const barnTitle = document.createElement('div');
-    barnTitle.className = 'section-title';
-    barnTitle.innerText = `🏪 المخزن: 🌱 ${barn.sprout||0} | 🌽 ${barn.corn||0} | 🌻 ${barn.flower||0} | 🌳 ${barn.tree||0}`;
-    coinsMarket.appendChild(barnTitle);
-    Object.keys(SEEDS).forEach(key => {
-      const s = SEEDS[key];
-      const count = barn[key] || 0;
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `<div><h3>${s.icon} بيع ${s.name}</h3><p>المخزن: ${count} • سعر البيع: ${s.reward}</p></div><button ${count <= 0 ? 'disabled' : ''}>بيع (${count})</button>`;
-      card.querySelector('button').onclick = () => {
-        if (barn[key] > 0) {
-          const total = barn[key] * s.reward;
-          score += total;
-          barn[key] = 0;
-          updateUI();
-          showFloating(window.innerWidth / 2, window.innerHeight / 2, `+${total}`, '#facc15');
-        }
-      };
-      coinsMarket.appendChild(card);
-    });
-    const upTitle = document.createElement('div');
-    upTitle.className = 'section-title';
-    upTitle.innerText = '⚡ الترقيات';
-    coinsMarket.appendChild(upTitle);
-    const upgrades = [
-      { title: 'ترقية قوة النقرة (+1)', desc: 'تزيد العملات لكل نقرة', cost: getTapCost(), disabled: score < getTapCost(), action: () => { score -= getTapCost(); tapPower += 1; updateUI(); } },
-      { title: 'ترقية سعة الطاقة (+250)', desc: 'تزيد الحد الأقصى للطاقة', cost: getEnergyCost(), disabled: score < getEnergyCost() || maxEnergy >= 3000, action: () => { score -= getEnergyCost(); maxEnergy += 250; energy = maxEnergy; updateUI(); } },
-      { title: 'تعبئة الطاقة فوراً', desc: 'تعبئة كاملة مقابل عملات', cost: refillCost(), disabled: score < refillCost() || energy >= maxEnergy, action: () => { score -= refillCost(); energy = maxEnergy; updateUI(); } }
-    ];
-    upgrades.forEach(u => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `<div><h3>${u.title}</h3><p>${u.desc}</p></div><button ${u.disabled ? 'disabled' : ''}>${u.cost}</button>`;
-      card.querySelector('button').onclick = u.action;
-      coinsMarket.appendChild(card);
-    });
-    const resetCard = document.createElement('div');
-    resetCard.className = 'card';
-    resetCard.innerHTML = `<div><h3>🔄 إعادة ضبط المزرعة</h3><p>تصفير كل شي للتجربة</p></div><button style="background:#b91c1c">تصفير</button>`;
-    resetCard.querySelector('button').onclick = () => { localStorage.removeItem(STATE_KEY); location.reload(); };
-    coinsMarket.appendChild(resetCard);
-  }
-  function renderStars() {
-    starsMarket.innerHTML = '';
-    STAR_PACKS.forEach(p => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      card.innerHTML = `<div><h3>⭐ ${p.title}</h3><p>${p.desc}</p></div><button class="star">${p.stars} ⭐</button>`;
-      card.querySelector('button').onclick = () => {
-        if (tg && tg.showPopup) tg.showPopup({ title: 'متجر النجوم', message: 'الدفع الحقيقي يحتاج ربط السيرفر. الباقة: ' + p.title, buttons: [{ type: 'ok' }] });
-        else alert('بعد ربط السيرفر: ' + p.title);
-      };
-      starsMarket.appendChild(card);
-    });
-  }
-  const views = { tap: document.getElementById('tapView'), farm: document.getElementById('farmView'), market: document.getElementById('marketView'), invite: document.getElementById('inviteView') };
-  const navBtns = { tap: document.getElementById('navTap'), farm: document.getElementById('navFarm'), market: document.getElementById('navMarket'), invite: document.getElementById('navInvite') };
-  function switchView(name) {
-    Object.keys(views).forEach(k => { views[k].classList.toggle('active', k === name); navBtns[k].classList.toggle('active', k === name); });
-    if (name === 'farm') renderFarm();
-    if (name === 'market') renderMarket();
-  }
-  navBtns.tap.onclick = () => switchView('tap');
-  navBtns.farm.onclick = () => switchView('farm');
-  navBtns.market.onclick = () => switchView('market');
-  navBtns.invite.onclick = () => switchView('invite');
-  document.getElementById('tabCoins').onclick = () => { document.getElementById('tabCoins').classList.add('active'); document.getElementById('tabStars').classList.remove('active'); coinsMarket.style.display = 'flex'; starsMarket.style.display = 'none'; };
-  document.getElementById('tabStars').onclick = () => { document.getElementById('tabStars').classList.add('active'); document.getElementById('tabCoins').classList.remove('active'); starsMarket.style.display = 'flex'; coinsMarket.style.display = 'none'; renderStars(); };
-  function initReferral() {
-    const myId = user?.id ? String(user.id) : 'user_' + Math.floor(Math.random() * 999999);
-    const refParam = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get('ref');
-    const refLink = `https://t.me/${BOT_USERNAME}?start=${myId}`;
-    document.getElementById('refLinkBox').innerText = refLink;
-    if (refParam && !saved?.referredBy) { localStorage.setItem('cf_ref_flag', refParam); score += 1000; addXp(50); }
-    document.getElementById('shareBtn').onclick = () => {
-      const text = encodeURIComponent('🌱 العب Coin Farms واجمع العملات وابنِ مزرعتك!');
-      const url = encodeURIComponent(refLink);
-      tg?.openTelegramLink ? tg.openTelegramLink(`https://t.me/share/url?url=${url}&text=${text}`) : window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
-    };
-    document.getElementById('copyRefBtn').onclick = () => {
-      navigator.clipboard?.writeText(refLink).then(() => { tg?.showAlert ? tg.showAlert('تم نسخ رابط الدعوة!') : alert('تم النسخ'); });
-    };
-    document.getElementById('refCountBtn').innerText = refCount;
-  }
-  function spawnRandomEvent() {
-    if (document.querySelector('.event-item')) return;
-    const item = document.createElement('div');
-    item.className = 'event-item';
-    item.innerText = Math.random() > 0.5 ? '🌱' : '🪙';
-    const pad = 70;
-    const x = pad + Math.random() * (window.innerWidth - pad * 2);
-    const y = pad + Math.random() * (window.innerHeight - pad * 3);
-    item.style.left = x + 'px'; item.style.top = y + 'px';
-    let caught = false;
-    item.onclick = () => { caught = true; addXp(50); score += 200; updateUI(); showFloating(x, y, '+50 XP', '#c084fc'); item.remove(); };
-    document.body.appendChild(item);
-    setTimeout(() => { if (!caught) item.remove(); }, 3000);
-  }
-  setInterval(spawnRandomEvent, 5 * 60 * 1000);
-  setInterval(tickEnergy, 1000);
-  setInterval(() => { if (views.farm.classList.contains('active')) renderFarm(); }, 1000);
-  renderSeeds();
-  initReferral();
-  tickEnergy();
-  updateUI();
-</script>
+
+<script src="app.js"></script>
 </body>
 </html>
