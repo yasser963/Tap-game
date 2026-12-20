@@ -231,11 +231,11 @@ function spawnEvent(){
  var pad=70, x=pad+Math.random()*(window.innerWidth-pad*2), y=pad+Math.random()*(window.innerHeight-pad*3);
  item.style.left=x+'px'; item.style.top=y+'px'; var caught=false;
  item.onclick=function(){ caught=true; score+=180; addXp(1); updateUI(); showFloating(x,y,'+1 XP','#c084fc'); item.remove(); };
- document.body.appendChild(item); setTimeout(function(){ if(!caught) item.remove(); },3000);
+ document.body.appendChild(item); setTimeout(function(){ if(!caught) item.remove(); },2000);
 }
 setInterval(spawnEvent,5*60*1000);
 
-tickEnergy(); updateUI();
+/* init moved to end */
 
 // ===== متجر النجوم (على اليمين) =====
 var STAR_PACKS = [
@@ -298,3 +298,6 @@ function renderStars(){
     sm.appendChild(card);
   });
 }
+
+tickEnergy();
+updateUI();
