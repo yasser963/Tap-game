@@ -27,10 +27,13 @@ let lastTapTime = 0;
 let refCount = saved ? Number(saved.refCount) || 0 : 0;
 
 const SEEDS = {
-  sprout: { name: 'شتلة', icon: '🌱', cost: 100, timeSec: 60, reward: 350, xp: 25 },
-  corn:   { name: 'ذرة', icon: '🌽', cost: 450, timeSec: 180, reward: 1600, xp: 80 },
-  flower: { name: 'عباد شمس', icon: '🌻', cost: 1500, timeSec: 600, reward: 5800, xp: 300 },
-  tree:   { name: 'شجرة كوين', icon: '🌳', cost: 6000, timeSec: 1200, reward: 25000, xp: 1000 }
+  sprout:     { name: 'شتلة',        icon: '🌱', timeSec: 60,   unlockLevel: 1,  unlockXp: 0,    opensPlot: null, plantCost: 2,    plantCur: 'xp', sellReward: 3,    sellCur: 'xp' },
+  corn:       { name: 'ذرة',         icon: '🌽', timeSec: 180,  unlockLevel: 4,  unlockXp: 100,  opensPlot: 3,    plantCost: 5,    plantCur: 'xp', sellReward: 7,    sellCur: 'xp' },
+  flower:     { name: 'عباد شمس',    icon: '🌻', timeSec: 600,  unlockLevel: 7,  unlockXp: 500,  opensPlot: 4,    plantCost: 6,    plantCur: 'xp', sellReward: 9,    sellCur: 'xp' },
+  tree:       { name: 'شجرة كوين',   icon: '🌳', timeSec: 1200, unlockLevel: 10, unlockXp: 1000, opensPlot: 5,    plantCost: 100,  plantCur: 'xp', sellReward: 125,  sellCur: 'xp' },
+  strawberry: { name: 'فراولة',      icon: '🍓', timeSec: 1800, unlockLevel: 15, unlockXp: 2000, opensPlot: 6,    plantCost: 150,  plantCur: 'xp', sellReward: 180,  sellCur: 'xp' },
+  watermelon: { name: 'بطيخ',        icon: '🍉', timeSec: 3600, unlockLevel: 20, unlockXp: 4000, opensPlot: 7,    plantCost: 300,  plantCur: 'xp', sellReward: 360,  sellCur: 'xp' },
+  golden:     { name: 'شجرة ذهبية',  icon: '🌟', timeSec: 7200, unlockLevel: 25, unlockXp: 8000, opensPlot: 8,    plantCost: 500,  plantCur: 'xp', sellReward: 600,  sellCur: 'xp' }
 };
 
 const STAR_PACKS = [

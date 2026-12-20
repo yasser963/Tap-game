@@ -56,3 +56,9 @@ h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 1px;
 .sub-tabs button { flex: 1; padding: 7px; border-radius: 9px; border: 1px solid #38bdf844; background: #0f1c33; color: #cbd5e1; font-size: 12px; font-weight: bold; cursor: pointer; }
 .sub-tabs button.active { background: #1e3a5f; color: #facc15; border-color: #facc15; }
 .ref-box { width: 100%; max-width: 360px; background: #0f1c33; border: 1px dashed #38bdf866; border-radius: 12px; padding: 10px; font-size: 11px; word-break: break-all; color: #7dd3fc; margin: 6px 0; }
+
+/* Block Crush LTR Fix */
+.bc-grid, .bc-tray, .bc-piece, .bc-drag-ghost { direction: ltr !important; }
+.bc-tray { min-height: 112px !important; align-items: center; }
+.bc-piece { justify-content: center; align-content: center; }
+.bc-piece-cell { width: 13px !important; height: 13px !important; }

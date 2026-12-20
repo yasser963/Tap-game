@@ -3,7 +3,7 @@
   style.textContent = `
     #blockView { background: linear-gradient(180deg,#c98a45,#a36327); padding:6px; justify-content:flex-start; gap:6px; touch-action:none; overscroll-behavior:contain; }
     .bc-hud { display:flex; justify-content:space-between; align-items:center; width:100%; max-width:360px; gap:6px; }
-    .bc-score-box { background:#14532d; border:2px solid #facc15; color:#fef08a; padding:5px 14px; border-radius:10px; font-weight:900; font-size:16px; min-width:70px; }
+    .bc-score-box { background:#14532d; border:2px solid #facc15; color:#fef08a; padding:5px 14px; border-radius:10px; font-weight:900; font-size:13px; min-width:70px; }
     .bc-info { background:#00000044; color:#fff7ed; padding:4px 10px; border-radius:10px; font-size:11px; font-weight:bold; border:1px solid #fde68a55; }
     .bc-combo-bar { width:100%; max-width:360px; display:flex; align-items:center; justify-content:space-between; background:#78350faa; border:1px solid #fde68a55; border-radius:10px; padding:4px 10px; font-size:12px; color:#fef3c7; font-weight:bold; }
     .bc-combo-fill { flex:1; height:8px; background:#451a03; border-radius:99px; margin:0 8px; overflow:hidden; }
@@ -31,12 +31,12 @@
     .bc-tray { display:flex; justify-content:space-around; align-items:center; width:100%; max-width:360px; min-height:92px; background:#78350f99; border:2px solid #d97706; border-radius:14px; padding:6px; gap:6px; touch-action:none; }
     .bc-piece { display:grid; gap:2px; padding:7px; border-radius:12px; background:#00000033; cursor:grab; border:2px solid transparent; touch-action:none; user-select:none; }
     .bc-piece.dragging { opacity:0.2; border-color:#fef08a; }
-    .bc-piece-cell { width:16px; height:16px; border-radius:4px; border:1px solid #ffffff88; pointer-events:none; }
+    .bc-piece-cell { width:13px; height:13px; border-radius:4px; border:1px solid #ffffff88; pointer-events:none; }
     .bc-actions { display:flex; gap:8px; width:100%; max-width:360px; justify-content:center; }
     .bc-btn { flex:1; padding:7px; border-radius:10px; background:#451a03; color:#fde68a; font-weight:bold; font-size:12px; border:1px solid #d97706; cursor:pointer; }
-    .bc-gameover { position:absolute; inset:0; background:#000000cc; z-index:50; display:none; align-items:center; justify-content:center; padding:16px; border-radius:12px; }
+    .bc-gameover { position:absolute; inset:0; background:#000000cc; z-index:50; display:none; align-items:center; justify-content:center; padding:13px; border-radius:12px; }
     .bc-gameover.open { display:flex; }
-    .bc-gameover-box { background:#451a03; border:2px solid #facc15; border-radius:16px; padding:18px; text-align:center; max-width:280px; width:100%; }
+    .bc-gameover-box { background:#451a03; border:2px solid #facc15; border-radius:13px; padding:18px; text-align:center; max-width:280px; width:100%; }
     .bc-gameover-box h3 { margin:0 0 8px; color:#facc15; }
     .bc-gameover-box button { margin-top:12px; width:100%; padding:10px; border-radius:10px; border:none; background:linear-gradient(90deg,#16a34a,#22c55e); color:#fff; font-weight:900; }
     .bc-drag-ghost { position:fixed; z-index:9999; pointer-events:none; display:grid; transform:translate(-50%,-50%); filter:drop-shadow(0 12px 14px rgba(0,0,0,0.65)); }
@@ -97,25 +97,26 @@
   const SHAPES = [
   [[0,0]],
   [[0,0],[0,1]], [[0,0],[1,0]],
+  [[0,0],[0,1],[1,0],[1,1]],
   [[0,0],[0,1],[0,2]], [[0,0],[1,0],[2,0]],
   [[0,0],[0,1],[0,2],[0,3]], [[0,0],[1,0],[2,0],[3,0]],
   [[0,0],[0,1],[0,2],[0,3],[0,4]], [[0,0],[1,0],[2,0],[3,0],[4,0]],
-  [[0,0],[0,1],[1,0],[1,1]],
-  [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
-  [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
+  [[0,0],[0,1],[0,2],[0,3],[0,4],[0,5]], [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]],
+  [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]], [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
   [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],
   [[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1]],
-  [[0,0],[0,1],[0,2],[1,0]],
-  [[0,0],[0,1],[0,2],[1,2]],
-  [[0,0],[1,0],[2,0],[2,1],[2,2]],
-  [[0,2],[1,2],[2,0],[2,1],[2,2]],
-  [[0,0],[0,1],[1,1],[2,1],[2,2]],
-  [[0,0],[0,1],[0,2],[1,1],[2,1]],
-  [[0,1],[0,2],[1,0],[1,1]],
-  [[0,0],[0,1],[1,1],[1,2]],
-  [[0,0],[0,1],[0,2],[0,3],[1,0]],
-  [[0,0],[0,1],[0,2],[0,3],[1,3]],
-  [[0,0],[0,1],[0,2],[0,3],[1,1],[1,2]]
+  [[0,0],[0,1],[0,2],[1,0]], [[0,0],[0,1],[0,2],[1,2]],
+  [[0,0],[1,0],[2,0],[2,1]], [[0,0],[1,0],[2,0],[0,1]],
+  [[0,0],[0,1],[1,1],[2,1],[2,2]], [[0,0],[0,1],[1,0],[2,0],[2,1]],
+  [[0,0],[0,1],[0,2],[1,1],[2,1]], [[0,1],[1,0],[1,1],[1,2]],
+  [[0,0],[0,1],[1,1],[1,2]], [[0,1],[0,2],[1,0],[1,1]],
+  [[0,0],[0,1],[0,2],[0,3],[1,0]], [[0,0],[0,1],[0,2],[0,3],[1,3]],
+  [[0,0],[0,1],[0,2],[0,3],[1,1],[1,2]],
+  [[0,0],[1,0],[1,1],[1,2],[2,2]], [[0,2],[1,1],[1,2],[2,0],[2,1]],
+  [[0,0],[0,1],[0,2],[1,0],[1,2]], [[0,0],[0,2],[1,0],[1,1],[1,2]],
+  [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]], [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+  [[0,0],[0,1],[0,2],[0,3],[0,4],[1,0]], [[0,0],[0,1],[0,2],[0,3],[0,4],[1,4]],
+  [[0,0],[0,1],[0,2],[1,1]], [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,1]]
 ];
   const gridEl = document.getElementById('bcGrid');
   const trayEl = document.getElementById('bcTray');
@@ -168,7 +169,7 @@
       const wrap = document.createElement('div'); wrap.className = 'bc-piece bc-col-' + (typeof p.color === 'number' ? p.color : 0);
       let maxR = 0, maxC = 0;
       p.cells.forEach(([r, c]) => { if (r > maxR) maxR = r; if (c > maxC) maxC = c; });
-      wrap.style.gridTemplateColumns = 'repeat(' + (maxC + 1) + ', 16px)';
+      wrap.style.gridTemplateColumns = 'repeat(' + (maxC + 1) + ', 13px)';
       for (let r = 0; r <= maxR; r++) {
         for (let c = 0; c <= maxC; c++) {
           const has = p.cells.some(([pr, pc]) => pr === r && pc === c);
