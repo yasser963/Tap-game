@@ -15,7 +15,14 @@
     .bc-cell.preview-ok { background:#14532d; box-shadow:inset 0 0 0 2px #4ade80; }
     .bc-cell.preview-bad { background:#450a0a; box-shadow:inset 0 0 0 2px #ef4444; }
     .bc-block { width:100%; height:100%; border-radius:5px; background:linear-gradient(135deg,#a5f3fc,#60a5fa,#c084fc); border:1px solid #ffffff99; }
-    .bc-skin-0 .bc-block, .bc-skin-0 .bc-ghost-cell, .bc-skin-0 .bc-piece-cell { background:linear-gradient(135deg,#a5f3fc,#60a5fa,#c084fc); }
+    .bc-skin-0 .bc-block, .bc-skin-0 .bc-ghost-cell, .bc-skin-0 
+    .bc-piece.bc-col-0 .bc-piece-cell, .bc-drag-ghost.bc-col-0 .bc-ghost-cell { background: linear-gradient(135deg,#a5f3fc,#60a5fa,#c084fc); }
+    .bc-piece.bc-col-1 .bc-piece-cell, .bc-drag-ghost.bc-col-1 .bc-ghost-cell { background: linear-gradient(135deg,#fef08a,#f59e0b,#b45309); }
+    .bc-piece.bc-col-2 .bc-piece-cell, .bc-drag-ghost.bc-col-2 .bc-ghost-cell { background: linear-gradient(135deg,#bbf7d0,#22c55e,#15803d); }
+    .bc-piece.bc-col-3 .bc-piece-cell, .bc-drag-ghost.bc-col-3 .bc-ghost-cell { background: linear-gradient(135deg,#fecdd3,#f43f5e,#9f1239); }
+    .bc-piece.bc-col-4 .bc-piece-cell, .bc-drag-ghost.bc-col-4 .bc-ghost-cell { background: linear-gradient(135deg,#e9d5ff,#a855f7,#581c87); }
+    .bc-piece.bc-col-5 .bc-piece-cell, .bc-drag-ghost.bc-col-5 .bc-ghost-cell { background: linear-gradient(135deg,#fde68a,#f97316,#9a3412); }
+    .bc-piece-cell { background:linear-gradient(135deg,#a5f3fc,#60a5fa,#c084fc); }
     .bc-skin-1 .bc-block, .bc-skin-1 .bc-ghost-cell, .bc-skin-1 .bc-piece-cell { background:linear-gradient(135deg,#fef08a,#f59e0b,#b45309); }
     .bc-skin-2 .bc-block, .bc-skin-2 .bc-ghost-cell, .bc-skin-2 .bc-piece-cell { background:linear-gradient(135deg,#bbf7d0,#22c55e,#15803d); }
     .bc-skin-3 .bc-block, .bc-skin-3 .bc-ghost-cell, .bc-skin-3 .bc-piece-cell { background:linear-gradient(135deg,#fecdd3,#f43f5e,#9f1239); }
@@ -88,19 +95,28 @@
   let tray = [];
   let combo = 0;
   const SHAPES = [
-    [[0,0]],
-    [[0,0],[0,1]], [[0,0],[1,0]],
-    [[0,0],[0,1],[0,2]], [[0,0],[1,0],[2,0]],
-    [[0,0],[0,1],[0,2],[0,3]], [[0,0],[1,0],[2,0],[3,0]],
-    [[0,0],[0,1],[1,0],[1,1]],
-    [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
-    [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
-    [[0,0],[1,0],[2,0],[2,1]],
-    [[0,0],[0,1],[1,1],[1,2]],
-    [[0,0],[0,1],[0,2],[1,1]],
-    [[0,0],[0,1],[1,2],[1,3]],
-    [[0,0],[1,0],[1,1],[2,1]]
-  ];
+  [[0,0]],
+  [[0,0],[0,1]], [[0,0],[1,0]],
+  [[0,0],[0,1],[0,2]], [[0,0],[1,0],[2,0]],
+  [[0,0],[0,1],[0,2],[0,3]], [[0,0],[1,0],[2,0],[3,0]],
+  [[0,0],[0,1],[0,2],[0,3],[0,4]], [[0,0],[1,0],[2,0],[3,0],[4,0]],
+  [[0,0],[0,1],[1,0],[1,1]],
+  [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+  [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]],
+  [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],
+  [[0,0],[1,0],[2,0],[3,0],[0,1],[1,1],[2,1],[3,1]],
+  [[0,0],[0,1],[0,2],[1,0]],
+  [[0,0],[0,1],[0,2],[1,2]],
+  [[0,0],[1,0],[2,0],[2,1],[2,2]],
+  [[0,2],[1,2],[2,0],[2,1],[2,2]],
+  [[0,0],[0,1],[1,1],[2,1],[2,2]],
+  [[0,0],[0,1],[0,2],[1,1],[2,1]],
+  [[0,1],[0,2],[1,0],[1,1]],
+  [[0,0],[0,1],[1,1],[1,2]],
+  [[0,0],[0,1],[0,2],[0,3],[1,0]],
+  [[0,0],[0,1],[0,2],[0,3],[1,3]],
+  [[0,0],[0,1],[0,2],[0,3],[1,1],[1,2]]
+];
   const gridEl = document.getElementById('bcGrid');
   const trayEl = document.getElementById('bcTray');
   const scoreEl = document.getElementById('bcScore');
@@ -111,7 +127,7 @@
   const goEl = document.getElementById('bcGameOver');
   function getSkin() { return (level - 1) % 6; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ level, score, best })); } catch (e) {} }
-  function randomPiece() { return { cells: SHAPES[Math.floor(Math.random() * SHAPES.length)] }; }
+  function randomPiece() { return { cells: SHAPES[Math.floor(Math.random() * SHAPES.length)], color: Math.floor(Math.random() * 6) }; }
   function refillTray() { tray = [randomPiece(), randomPiece(), randomPiece()]; }
   function canFit(piece, row, col) {
     for (const [dr, dc] of piece.cells) {
@@ -149,7 +165,7 @@
     trayEl.innerHTML = '';
     tray.forEach((p, idx) => {
       if (!p) return;
-      const wrap = document.createElement('div'); wrap.className = 'bc-piece';
+      const wrap = document.createElement('div'); wrap.className = 'bc-piece bc-col-' + (typeof p.color === 'number' ? p.color : 0);
       let maxR = 0, maxC = 0;
       p.cells.forEach(([r, c]) => { if (r > maxR) maxR = r; if (c > maxC) maxC = c; });
       wrap.style.gridTemplateColumns = 'repeat(' + (maxC + 1) + ', 16px)';
@@ -215,7 +231,7 @@
   }
   function createGhost(piece, maxR, maxC, metrics) {
     const ghost = document.createElement('div');
-    ghost.className = 'bc-drag-ghost bc-skin-' + getSkin();
+    ghost.className = 'bc-drag-ghost bc-col-' + (typeof piece.color === 'number' ? piece.color : 0);
     ghost.style.gridTemplateColumns = 'repeat(' + (maxC + 1) + ', ' + metrics.cellW + 'px)';
     ghost.style.gridAutoRows = metrics.cellH + 'px';
     ghost.style.gap = Math.max(0, metrics.stepX - metrics.cellW) + 'px';
