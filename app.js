@@ -341,36 +341,3 @@ if (window.CFStore && CFStore.init) {
     }
   });
 }
-
-
-// ===== Terms Modal (إجباري) =====
-(function(){
-  var TERMS_KEY = 'cf_terms_v1';
-  var modal = document.getElementById('termsModal');
-  var okBtn = document.getElementById('termsAcceptBtn');
-  var noBtn = document.getElementById('termsDeclineBtn');
-  if (!modal) return;
-
-  var accepted = false;
-  try { accepted = (window.CFStore ? CFStore.get(TERMS_KEY) : localStorage.getItem(TERMS_KEY)) === 'yes'; } catch(e){}
-
-  if (!accepted) {
-    modal.classList.add('open');
-  } else {
-    modal.classList.remove('open');
-  }
-
-  if (okBtn) okBtn.onclick = function(){
-    try {
-      if (window.CFStore) CFStore.set(TERMS_KEY, 'yes');
-      else localStorage.setItem(TERMS_KEY, 'yes');
-    } catch(e){}
-    modal.classList.remove('open');
-    if (window.tg && tg.HapticFeedback) { try { tg.HapticFeedback.impactOccurred('light'); } catch(e){} }
-  };
-
-  if (noBtn) noBtn.onclick = function(){
-    if (window.tg && tg.close) tg.close();
-    else modal.innerHTML = '<div class="modal-box"><h2>👋</h2><p>لازم توافق على الشروط حتى تلعب.</p></div>';
-  };
-})();

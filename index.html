@@ -8,6 +8,24 @@
 <link rel="stylesheet" href="style.css?v=54">
 </head>
 <body>
+<div id="termsModal" class="modal">
+  <div class="modal-box" style="max-width:340px;text-align:right">
+    <h2 style="text-align:center;margin:6px 0">📜 شروط الاستخدام</h2>
+    <div style="max-height:180px;overflow-y:auto;font-size:12px;color:#cbd5e1;line-height:1.7;padding:8px;background:#0b1220;border-radius:10px;border:1px solid #38bdf833">
+      <p style="margin:0 0 6px"><b>1.</b> لعبة ترفيهية، والمكافآت مكافآت مجتمعية وليست استثماراً ولا وعداً بعائد.</p>
+      <p style="margin:0 0 6px"><b>2.</b> عمري 18+، وأمثل نفسي فقط.</p>
+      <p style="margin:0 0 6px"><b>3.</b> أتحمل مسؤولية قوانين بلدي، وأمتنع إذا كانت تمنع.</p>
+      <p style="margin:0 0 6px"><b>4.</b> ربط المحفظة والـClaim بمبادرة مني، والرسوم عليّ، ولا ضمانات.</p>
+      <p style="margin:0 0 6px"><b>5.</b> يُمنع الغش/البوتات/الحسابات المتعددة.</p>
+    </div>
+    <p style="font-size:11px;color:#94a3b8;text-align:center;margin:8px 0">
+      <a href="terms.html" target="_blank" style="color:#38bdf8">اقرأ الشروط الكاملة</a>
+    </p>
+    <button id="termsAcceptBtn" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-weight:900">✅ أوافق وأبدأ اللعب</button>
+    <button id="termsDeclineBtn" style="width:100%;padding:10px;margin-top:8px;border-radius:12px;border:none;background:#334155;color:#94a3b8">❌ لا أوافق</button>
+  </div>
+</div>
+
 <header>
   <h1>🌱 COIN FARMS 🪙</h1>
   <div class="sub-header">
@@ -77,27 +95,10 @@
 </div>
 
 <script src="sound.js?v=53"></script>
-<script src="storage.js?v=57"></script>
-<script src="app.js?v=57"></script>
-<script src="block.js?v=57"></script>
-
-<div id="termsModal" class="modal">
-  <div class="modal-box" style="max-width:340px;text-align:right">
-    <h2 style="text-align:center">📜 شروط الاستخدام</h2>
-    <div style="max-height:210px;overflow-y:auto;font-size:12.5px;color:#cbd5e1;line-height:1.7;text-align:right;padding:8px;background:#0b1220;border-radius:10px;border:1px solid #38bdf833">
-      <p style="margin:0 0 6px"><b>1.</b> Coin Farms لعبة ترفيهية، والمكافآت (نقاط/XP/رموز) <b>مكافآت مجتمعية</b> وليست استثماراً ولا وعداً بعائد.</p>
-      <p style="margin:0 0 6px"><b>2.</b> عمري <b>18 سنة فأكثر</b>، وأمثل نفسي فقط.</p>
-      <p style="margin:0 0 6px"><b>3.</b> أتحمل مسؤولية التحقق من قوانين بلدي، وأمتنع عن الاستخدام إذا كان قانون بلدي يمنع ذلك.</p>
-      <p style="margin:0 0 6px"><b>4.</b> ربط المحفظة وClaim بمبادرة مني وبمحفظتي، والرسوم عليّ، ولا ضمانات لقيمة الرموز.</p>
-      <p style="margin:0 0 6px"><b>5.</b> يُمنع الغش/البوتات/الحسابات المتعددة، ومخالفتها تؤدي للحظر والمصادرة.</p>
-    </div>
-    <p style="font-size:11px;color:#94a3b8;text-align:center;margin:10px 0">
-      <a href="terms.html" target="_blank" style="color:#38bdf8">اقرأ الشروط الكاملة</a>
-    </p>
-    <button id="termsAcceptBtn" style="background:linear-gradient(90deg,#16a34a,#22c55e)">✅ أوافق وأبدأ اللعب</button>
-    <button id="termsDeclineBtn" style="background:#334155;color:#94a3b8;margin-top:8px">❌ لا أوافق</button>
-  </div>
-</div>
+<script src="storage.js?v=58"></script>
+<script src="terms.js?v=58"></script>
+<script src="app.js?v=58"></script>
+<script src="block.js?v=58"></script>
 
 </body>
 </html>
