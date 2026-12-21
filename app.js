@@ -1,6 +1,7 @@
 if(!window.CFStore){window.CFStore={get:function(k){return localStorage.getItem(k);},set:function(k,v){localStorage.setItem(k,v);},remove:function(k){localStorage.removeItem(k);},init:function(ks,cb){cb&&cb();},isCloud:function(){return false;}};}
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg && tg.expand) tg.expand();
+var WORKER_URL = '';
 var BOT_USERNAME = 'CoinFarmsBot';
 var CHANNEL_LINK = 'https://t.me/CoinFarmsChannel';
 var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
@@ -265,40 +266,52 @@ function grantStarPack(p){
   save(); updateUI();
 }
 
+
+function payStars(p){
+  if (WORKER_URL) {
+    fetch(WORKER_URL + '/api/invoice?pack=' + encodeURIComponent(p.id))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if (d && d.url && tg && tg.openInvoice) {
+          tg.openInvoice(d.url, function(status){
+            if (status === 'paid') {
+              if (tg.showAlert) tg.showAlert('تم الدفع ✅ شكراً لدعمك!');
+            } else if (status === 'cancelled') {
+              if (tg.showAlert) tg.showAlert('تم إلغاء الدفع');
+            } else {
+              if (tg.showAlert) tg.showAlert('الدفع غير مكتمل');
+            }
+          });
+        } else {
+          if (tg.showAlert) tg.showAlert('تعذر إنشاء فاتورة الدفع');
+        }
+      })
+      .catch(function(){ if (tg.showAlert) tg.showAlert('خطأ اتصال بالسيرفر'); });
+  } else {
+    if (tg.showAlert) tg.showAlert('💳 الدفع الحقيقي بالنجوم راح يتفعل بعد ربط بوت السيرفر (الخطوة الجاية).
+حالياً الباقات مقفلة وما تنطي مكافآت مجانية.');
+    else alert('الدفع بالنجوم يتفعل بعد ربط السيرفر');
+  }
+}
+
 function renderStars(){
   var sm = document.getElementById('starsMarket');
   if (!sm) return;
   sm.innerHTML = '';
-
   var head = document.createElement('div');
   head.className = 'section-title';
   head.innerHTML = '⭐ ادعم المزرعة واحصل على مكافآت فورية!';
   sm.appendChild(head);
-
   STAR_PACKS.forEach(function(p){
     var card = document.createElement('div');
     card.className = 'card star-card';
     card.innerHTML = '<div><h3>⭐ ' + p.title + '</h3><p>' + p.desc + '</p></div>' +
       '<button class="star">' + p.stars + ' ⭐</button>';
-    card.querySelector('button').onclick = function(){
-      if (tg && tg.showConfirm) {
-        tg.showConfirm('شراء ' + p.title + ' مقابل ' + p.stars + ' نجمة؟', function(ok){
-          if (ok) {
-            grantStarPack(p);
-            if (tg.showAlert) tg.showAlert('تم التفعيل (تجريبي) ✅\n' + p.desc);
-            else alert('تم التفعيل ✅');
-          }
-        });
-      } else {
-        if (confirm('شراء ' + p.title + '؟')) {
-          grantStarPack(p);
-          alert('تم التفعيل (تجريبي) ✅');
-        }
-      }
-    };
+    card.querySelector('button').onclick = function(){ payStars(p); };
     sm.appendChild(card);
   });
 }
+
 
 tickEnergy();
 updateUI();
