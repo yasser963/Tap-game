@@ -1,12 +1,13 @@
+if(!window.CFStore){window.CFStore={get:function(k){return localStorage.getItem(k);},set:function(k,v){localStorage.setItem(k,v);},remove:function(k){localStorage.removeItem(k);},init:function(ks,cb){cb&&cb();},isCloud:function(){return false;}};}
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg && tg.expand) tg.expand();
 var BOT_USERNAME = 'CoinFarmsBot';
 var CHANNEL_LINK = 'https://t.me/CoinFarmsChannel';
 var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-if (user && user.first_name) { var un=document.getElementById('userName'); if(un) un.innerText='هلا '+user.first_name+' 🌱'; }
+if (user && user.first_name) { var un=document.getElementById('userName'); var _c=(window.CFStore&&CFStore.isCloud&&CFStore.isCloud())?' ☁️':''; if(un) un.innerText='هلا '+user.first_name+' 🌱'+_c; }
 
 var KEY = 'cf_clean_v50';
-var saved = null; try { saved = JSON.parse(localStorage.getItem(KEY)||'null'); } catch(e){}
+var saved = null; try { saved = JSON.parse(CFStore.get(KEY)||'null'); } catch(e){}
 var score = saved ? Number(saved.score)||0 : 0;
 var tapPower = saved ? Number(saved.tapPower)||1 : 1;
 var maxEnergy = saved ? Number(saved.maxEnergy)||500 : 500;
@@ -40,7 +41,7 @@ var REQS = [null,null,{lv:2,xp:50},{lv:4,xp:100},{lv:7,xp:500},{lv:10,xp:1000},{
 function xpNeed(lv){ return Math.floor(60*lv*Math.pow(1.15,lv-1)); }
 function levelInfo(t){ var lv=1, rem=t; while(rem>=xpNeed(lv)){ rem-=xpNeed(lv); lv++; } return {lv:lv, rem:rem}; }
 function spendableXp(){ return Math.max(0, totalXp - spentXp); }
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify({score:score,tapPower:tapPower,maxEnergy:maxEnergy,energy:energy,totalXp:totalXp,spentXp:spentXp,lastEnergyTs:lastEnergyTs,plots:plots,seedUnlocked:seedUnlocked,barn:barn,adsToday:adsToday,adsDate:adsDate,adsBatch:adsBatch,nextBatch:nextBatch,channelDone:channelDone})); }catch(e){} }
+function save(){ try{ CFStore.set(KEY, JSON.stringify({score:score,tapPower:tapPower,maxEnergy:maxEnergy,energy:energy,totalXp:totalXp,spentXp:spentXp,lastEnergyTs:lastEnergyTs,plots:plots,seedUnlocked:seedUnlocked,barn:barn,adsToday:adsToday,adsDate:adsDate,adsBatch:adsBatch,nextBatch:nextBatch,channelDone:channelDone,savedAt:Date.now()})); }catch(e){} }
 function showToast(m){ if(tg && tg.showAlert) tg.showAlert(m); else alert(m); }
 function showFloating(x,y,t,c){ var d=document.createElement('div'); d.className='floating-text'; d.innerText=t; if(c)d.style.color=c; d.style.left=x+'px'; d.style.top=y+'px'; document.body.appendChild(d); setTimeout(function(){ d.remove(); },700); }
 function addXp(n){ var b=levelInfo(totalXp).lv; totalXp += Math.floor(n); var a=levelInfo(totalXp).lv; if(a>b && typeof playSound==='function') playSound('levelup'); save(); updateUI(); }
@@ -134,7 +135,7 @@ function renderMarket(){
  });
  var rc=document.createElement('div'); rc.className='card';
  rc.innerHTML='<div><h3>🔄 إعادة ضبط</h3><p>تصفير الكل</p></div><button style="background:#b91c1c">تصفير</button>';
- rc.querySelector('button').onclick=function(){ localStorage.removeItem(KEY); location.reload(); }; cm.appendChild(rc);
+ rc.querySelector('button').onclick=function(){ CFStore.remove(KEY); setTimeout(function(){ location.reload(); }, 600); }; cm.appendChild(rc);
 }
 function renderTasks(){
  var tl=document.getElementById('tasksList'); if(!tl) return; tl.innerHTML='';
@@ -301,3 +302,30 @@ function renderStars(){
 
 tickEnergy();
 updateUI();
+
+// ===== تحميل السحابة (Telegram CloudStorage) =====
+if (window.CFStore && CFStore.init) {
+  CFStore.init([KEY], function () {
+    var s2 = null;
+    try { s2 = JSON.parse(CFStore.get(KEY) || 'null'); } catch (e) {}
+    if (s2 && s2.score !== undefined) {
+      score = Number(s2.score) || 0;
+      tapPower = Number(s2.tapPower) || 1;
+      maxEnergy = Number(s2.maxEnergy) || 500;
+      energy = Math.min(Number(s2.energy) || maxEnergy, maxEnergy);
+      totalXp = Number(s2.totalXp) || 0;
+      spentXp = Number(s2.spentXp) || 0;
+      lastEnergyTs = Number(s2.lastEnergyTs) || Date.now();
+      if (Array.isArray(s2.plots) && s2.plots.length === 9) plots = s2.plots;
+      if (s2.seedUnlocked) seedUnlocked = s2.seedUnlocked;
+      if (s2.barn) barn = s2.barn;
+      adsToday = Number(s2.adsToday) || 0;
+      adsDate = s2.adsDate || '';
+      adsBatch = Number(s2.adsBatch) || 0;
+      nextBatch = Number(s2.nextBatch) || 0;
+      channelDone = Boolean(s2.channelDone);
+      updateUI();
+    }
+  });
+}
+
