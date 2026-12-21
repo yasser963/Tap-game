@@ -341,3 +341,37 @@ if (window.CFStore && CFStore.init) {
     }
   });
 }
+
+// ===== Terms Modal (الوحيدة) =====
+(function(){
+  var KEY = 'cf_terms_v1';
+  var acc = false;
+  try { acc = ((window.CFStore ? CFStore.get(KEY) : localStorage.getItem(KEY)) === 'yes'); } catch(e){}
+  if (acc) return;
+
+  var overlay = document.createElement('div');
+  overlay.id = 'cfTermsOverlay';
+  overlay.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(5,10,20,0.96);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:system-ui,sans-serif;';
+  overlay.innerHTML = '<div style="background:#0f1c33;border:2px solid #facc15;border-radius:16px;padding:16px;width:100%;max-width:340px;color:#e2e8f0;text-align:right;box-shadow:0 0 30px rgba(0,0,0,.8)">' +
+    '<h2 style="margin:0 0 10px;text-align:center;color:#facc15;font-size:18px">📜 شروط الاستخدام</h2>' +
+    '<div style="max-height:190px;overflow-y:auto;font-size:12px;line-height:1.7;color:#cbd5e1;background:#0b1220;padding:8px;border-radius:10px;border:1px solid #38bdf833">' +
+      '<p style="margin:0 0 6px"><b>1.</b> Coin Farms لعبة ترفيهية، والمكافآت مكافآت مجتمعية وليست استثماراً ولا وعداً بعائد.</p>' +
+      '<p style="margin:0 0 6px"><b>2.</b> عمري 18 سنة فأكثر، وأمثل نفسي فقط.</p>' +
+      '<p style="margin:0 0 6px"><b>3.</b> أتحمل مسؤولية التحقق من قوانين بلدي، وأمتنع إذا كانت تمنع.</p>' +
+      '<p style="margin:0 0 6px"><b>4.</b> ربط المحفظة والـClaim بمبادرة مني وبمحفظتي، والرسوم عليّ، ولا ضمانات لقيمة الرموز.</p>' +
+      '<p style="margin:0 0 6px"><b>5.</b> يُمنع الغش/البوتات/الحسابات المتعددة ومخالفتها تؤدي للحظر.</p>' +
+    '</div>' +
+    '<div style="text-align:center;margin:8px 0;font-size:11px"><a href="terms.html" target="_blank" style="color:#38bdf8">اقرأ الشروط الكاملة</a></div>' +
+    '<button id="cfTermsOk" style="width:100%;padding:12px;border-radius:12px;border:none;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-weight:900;font-size:15px">✅ أوافق وأبدأ اللعب</button>' +
+    '<button id="cfTermsNo" style="width:100%;padding:9px;margin-top:8px;border-radius:12px;border:none;background:#334155;color:#94a3b8;font-size:13px">❌ لا أوافق</button>' +
+    '</div>';
+  document.body.appendChild(overlay);
+
+  document.getElementById('cfTermsOk').onclick = function(){
+    try { if (window.CFStore) CFStore.set(KEY, 'yes'); else localStorage.setItem(KEY, 'yes'); } catch(e){}
+    overlay.remove();
+  };
+  document.getElementById('cfTermsNo').onclick = function(){
+    try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.close) Telegram.WebApp.close(); else alert('يجب الموافقة على الشروط للعب.'); } catch(e){}
+  };
+})();
