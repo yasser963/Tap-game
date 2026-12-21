@@ -2,7 +2,7 @@ if(!window.CFStore){window.CFStore={get:function(k){return localStorage.getItem(
 var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg && tg.expand) tg.expand();
 var WORKER_URL = '';
-var BOT_USERNAME = 'CoinFarmsBot';
+var BOT_USERNAME = 'Coinfarms_bot';
 var CHANNEL_LINK = 'https://t.me/CoinFarmsChannel';
 var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
 if (user && user.first_name) { var un=document.getElementById('userName'); var _c=(window.CFStore&&CFStore.isCloud&&CFStore.isCloud())?' ☁️':''; if(un) un.innerText='هلا '+user.first_name+' 🌱'+_c; }
