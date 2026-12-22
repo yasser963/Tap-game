@@ -28,6 +28,7 @@ var energyUps = (saved && typeof saved.energyUps === 'number') ? Number(saved.en
 var totalXp = saved ? Number(saved.totalXp)||0 : 0;
 var spentXp = saved ? Number(saved.spentXp)||0 : 0;
 var lastEnergyTs = saved ? Number(saved.lastEnergyTs)||Date.now() : Date.now();
+var myLand = saved && saved.myLand ? saved.myLand : null;
 var plots = saved && Array.isArray(saved.plots) && saved.plots.length===9
   ? saved.plots
   : Array.from({length:9}, function(_,i){ return {unlocked:i<2, seed:null, plantedAt:0}; });
@@ -82,10 +83,32 @@ function save(){
       totalXp:totalXp, spentXp:spentXp, lastEnergyTs:lastEnergyTs,
       plots:plots, seedUnlocked:seedUnlocked, barn:barn,
       adsToday:adsToday, adsDate:adsDate, adsBatch:adsBatch, nextBatch:nextBatch,
-      channelDone:channelDone, channelDate:channelDate, energyUps:energyUps, dailyTasks:dailyTasks, streak:streak, golden:golden, chest:chest, goldenHour:goldenHour, savedAt:Date.now()
+      channelDone:channelDone, channelDate:channelDate, energyUps:energyUps, dailyTasks:dailyTasks, streak:streak, golden:golden, chest:chest, goldenHour:goldenHour, myLand:myLand, savedAt:Date.now()
     }));
   } catch(e){}
 }
+
+
+var REGIONS = [
+  { id:'oasis', name:'واحة', icon:'🌴', desc:'مزرعة خصبة بجانب واحة', price:5000, xpMult:1, sellMult:1.20, buffText:'+20% أرباح البيع' },
+  { id:'forest', name:'غابة', icon:'🌲', desc:'أرض في قلب الغابة', price:8000, xpMult:1.15, sellMult:1, buffText:'+15% XP' },
+  { id:'coast', name:'ساحل', icon:'🏖️', desc:'شاطئ هادئ', price:12000, xpMult:1.10, sellMult:1.10, buffText:'+10% XP +10% بيع' },
+  { id:'mountain', name:'جبل', icon:'⛰️', desc:'قلعة جبلية', price:20000, xpMult:1, sellMult:1.25, buffText:'+25% أرباح البيع' },
+  { id:'island', name:'جزيرة', icon:'🏝️', desc:'جزيرة نائية', price:35000, xpMult:1.20, sellMult:1.20, buffText:'+20% XP +20% بيع' }
+];
+var LAND_LEVELS = [
+  { name:'كوخ', icon:'🛖', cost:0, income:15 },
+  { name:'مزرعة', icon:'🌾', cost:5000, income:40 },
+  { name:'قرية', icon:'🏘️', cost:20000, income:100 },
+  { name:'بلدة', icon:'🏛️', cost:75000, income:250 },
+  { name:'مدينة', icon:'🏯', cost:250000, income:600 },
+  { name:'قصر', icon:'🏰', cost:800000, income:1500 },
+  { name:'مملكة', icon:'👑', cost:2500000, income:4000 }
+];
+function getLandRegion(){ if(!myLand) return null; return REGIONS.find(function(r){ return r.id === myLand.regionId; }) || REGIONS[0]; }
+function getLandLevel(){ if(!myLand) return null; return LAND_LEVELS[(myLand.level||1)-1] || LAND_LEVELS[0]; }
+function getLandXpMult(){ var r = getLandRegion(); return r ? r.xpMult : 1; }
+function getLandSellMult(){ var r = getLandRegion(); return r ? r.sellMult : 1; }
 
 function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 
@@ -145,7 +168,7 @@ function showFloating(x,y,t,c){
   setTimeout(function(){ d.remove(); }, 700);
 }
 function addXp(n){
-  var old = levelInfo(totalXp).lv;
+   n = Math.floor(n * getLandXpMult()); var old = levelInfo(totalXp).lv;
   totalXp += Math.floor(n);
   var now = levelInfo(totalXp).lv;
   if (now > old && typeof playSound === 'function') playSound('levelup');
@@ -231,7 +254,7 @@ function renderFarm(){
 
 function sellCrop(key){
   var s = SEEDS[key], c = barn[key]||0; if (c <= 0) return;
-  var gain = c * s.sell; totalXp += gain; barn[key] = 0;
+  var gain = Math.floor(c * s.sell * getLandSellMult()); totalXp += gain; barn[key] = 0;
   if (typeof playSound === 'function') playSound('money');
   save(); updateUI();
   showFloating(window.innerWidth/2, window.innerHeight/2, '+' + gain + ' XP', '#c084fc');
@@ -380,6 +403,131 @@ function watchAd(){
   };
 }
 
+
+function renderLand(){
+  var lc = document.getElementById('landContent');
+  if (!lc) return;
+  lc.innerHTML = '';
+
+  if (!myLand) {
+    var note = document.createElement('div');
+    note.className = 'card';
+    note.style.background = 'linear-gradient(90deg,#78350f,#d97706)';
+    note.style.textAlign = 'center';
+    note.innerHTML = '<div style="width:100%"><h3>🏡 اختر منطقتك</h3><p style="color:#fef3c7;font-size:11px">🪙 السعر بعملات اللعبة مؤقتاً — النسخة الكاملة بالنجوم قريباً</p></div>';
+    lc.appendChild(note);
+
+    REGIONS.forEach(function(r){
+      var card = document.createElement('div');
+      card.className = 'card';
+      card.style.flexDirection = 'column';
+      card.style.gap = '6px';
+      card.style.textAlign = 'center';
+      var canBuy = score >= r.price;
+      card.innerHTML = '<div style="font-size:42px;line-height:1">'+r.icon+'</div>' +
+        '<h3 style="color:#facc15;margin:4px 0;font-size:16px">'+r.name+'</h3>' +
+        '<p style="font-size:11px">'+r.desc+'</p>' +
+        '<p style="color:#4ade80;font-weight:bold;font-size:12px">'+r.buffText+'</p>' +
+        '<p style="color:#facc15;font-size:13px">'+r.price.toLocaleString()+' 🪙</p>' +
+        '<button class="star" style="width:100%;padding:10px;margin-top:4px" '+(canBuy?'':'disabled')+'>'+(canBuy?'شراء':'تحتاج '+(r.price-score).toLocaleString()+' أكثر')+'</button>';
+      card.querySelector('button').onclick = function(){
+        if (score < r.price) return;
+        function doBuy(){
+          score -= r.price;
+          myLand = { regionId: r.id, level: 1, lastCollect: Date.now(), boughtAt: Date.now() };
+          if (typeof playSound === 'function') playSound('money');
+          save(); updateUI();
+          showToast('🎉 أصبحت '+r.name+' ملكك!');
+        }
+        if (tg && tg.showConfirm) {
+          tg.showConfirm('شراء '+r.name+' بـ '+r.price.toLocaleString()+' عملة؟', function(ok){ if(ok) doBuy(); });
+        } else if (confirm('شراء '+r.name+'؟')) { doBuy(); }
+      };
+      lc.appendChild(card);
+    });
+    return;
+  }
+
+  var region = getLandRegion();
+  var lvl = getLandLevel();
+  var nextLvl = myLand.level < LAND_LEVELS.length ? LAND_LEVELS[myLand.level] : null;
+  var elapsedMs = Date.now() - (myLand.lastCollect || Date.now());
+  var accumulated = Math.max(0, Math.floor(elapsedMs / 60000 * lvl.income));
+
+  var mainCard = document.createElement('div');
+  mainCard.className = 'card';
+  mainCard.style.flexDirection = 'column';
+  mainCard.style.background = 'linear-gradient(180deg, #0f1c33, #1e293b)';
+  mainCard.style.border = '2px solid #facc15';
+  mainCard.style.padding = '14px';
+  mainCard.style.textAlign = 'center';
+  mainCard.innerHTML = '<div style="font-size:64px;line-height:1.2">'+region.icon+lvl.icon+'</div>' +
+    '<h3 style="font-size:20px;color:#facc15;margin:8px 0">'+lvl.name+' في '+region.name+'</h3>' +
+    '<p style="color:#4ade80;font-weight:bold;margin:4px 0">'+region.buffText+'</p>' +
+    '<p style="color:#94a3b8;font-size:12px;margin:4px 0">المستوى '+myLand.level+' / '+LAND_LEVELS.length+'</p>' +
+    '<p style="color:#7dd3fc;font-size:13px;margin:4px 0">الدخل: '+lvl.income+' عملة/دقيقة</p>';
+  lc.appendChild(mainCard);
+
+  var collectCard = document.createElement('div');
+  collectCard.className = 'card';
+  var canCollect = accumulated >= 10;
+  collectCard.innerHTML = '<div><h3>💰 جمع الدخل</h3><p>متراكم: <span id="landAccum">'+accumulated.toLocaleString()+'</span> عملة</p></div><button id="landCollectBtn" '+(canCollect?'':'disabled')+'>جمع</button>';
+  collectCard.querySelector('button').onclick = function(){
+    var lv = getLandLevel();
+    var ms = Date.now() - (myLand.lastCollect || Date.now());
+    var cur = Math.max(0, Math.floor(ms / 60000 * lv.income));
+    if (cur < 10) return;
+    score += cur;
+    myLand.lastCollect = Date.now();
+    if (typeof playSound === 'function') playSound('money');
+    save(); updateUI();
+    showToast('+'+cur.toLocaleString()+' عملة');
+  };
+  lc.appendChild(collectCard);
+
+  if (nextLvl) {
+    var upCard = document.createElement('div');
+    upCard.className = 'card';
+    var canUp = score >= nextLvl.cost;
+    upCard.innerHTML = '<div><h3>⬆️ ترقية إلى '+nextLvl.icon+' '+nextLvl.name+'</h3><p>الدخل: '+nextLvl.income+' عملة/دقيقة</p></div><button '+(canUp?'':'disabled')+'>'+nextLvl.cost.toLocaleString()+'</button>';
+    upCard.querySelector('button').onclick = function(){
+      if (score < nextLvl.cost) return;
+      score -= nextLvl.cost;
+      myLand.level++;
+      if (typeof playSound === 'function') playSound('levelup');
+      save(); updateUI();
+      showToast('🎉 أصبحت '+nextLvl.name+'!');
+    };
+    lc.appendChild(upCard);
+  } else {
+    var maxCard = document.createElement('div');
+    maxCard.className = 'card';
+    maxCard.style.background = 'linear-gradient(90deg,#78350f,#facc15)';
+    maxCard.style.textAlign = 'center';
+    maxCard.innerHTML = '<div style="width:100%"><h3>👑 مملكتك في قمة المجد!</h3><p>وصلت لأعلى مستوى</p></div>';
+    lc.appendChild(maxCard);
+  }
+
+  var totalInvested = region.price;
+  for (var i = 1; i < myLand.level; i++) totalInvested += LAND_LEVELS[i].cost;
+  var sellReturn = Math.floor(totalInvested * 0.7);
+  var sellCard = document.createElement('div');
+  sellCard.className = 'card';
+  sellCard.innerHTML = '<div><h3>🏷️ بيع الأرض</h3><p>ستستلم '+sellReturn.toLocaleString()+' عملة (70%)</p></div><button style="background:#b91c1c">بيع</button>';
+  sellCard.querySelector('button').onclick = function(){
+    function doSell(){
+      score += sellReturn;
+      myLand = null;
+      save(); updateUI();
+      showToast('تم البيع +'+sellReturn.toLocaleString()+' عملة');
+    }
+    if (tg && tg.showConfirm) {
+      tg.showConfirm('بيع أرضك؟ ستحصل على '+sellReturn.toLocaleString()+' عملة', function(ok){ if(ok) doSell(); });
+    } else if (confirm('بيع الأرض؟')) { doSell(); }
+  };
+  lc.appendChild(sellCard);
+}
+
 function renderInvite(){
   var box = document.getElementById('refLinkBox'); if (!box) return;
   var id = user && user.id ? String(user.id) : 'user_12345';
@@ -391,14 +539,16 @@ var views = {
   farm: document.getElementById('farmView'),
   market: document.getElementById('marketView'),
   tasks: document.getElementById('tasksView'),
-  invite: document.getElementById('inviteView')
+  invite: document.getElementById('inviteView'),
+  land: document.getElementById('landView')
 };
 var navBtns = {
   tap: document.getElementById('navTap'),
   farm: document.getElementById('navFarm'),
   market: document.getElementById('navMarket'),
   tasks: document.getElementById('navTasks'),
-  invite: document.getElementById('navInvite')
+  invite: document.getElementById('navInvite'),
+  land: document.getElementById('navLand')
 };
 
 function switchView(n){
@@ -409,7 +559,7 @@ function switchView(n){
   if (n === 'farm') { renderFarm(); resetDailyTasksIfNeeded(); if (!dailyTasks.farmVisited) { dailyTasks.farmVisited = true; addXp(xpWithGolden(2,'farm')); updateStreakIfNeeded(); save(); updateUI(); showToast('🎁 +2 XP لزيارة المزرعة'); } }
   if (n === 'market') renderMarket();
   if (n === 'tasks') renderTasks();
-  if (n === 'invite') renderInvite();
+  if (n === 'invite') renderInvite(); if(n==='land') renderLand();
 }
 Object.keys(navBtns).forEach(function(k){
   if (navBtns[k]) navBtns[k].onclick = function(){ switchView(k); };
@@ -444,7 +594,7 @@ function updateUI(){
   el = document.getElementById('vipView'); if (el) el.innerText = 'لا';
   el = document.getElementById('xpBar'); if (el) el.style.width = Math.min(100, (info.rem / xpNeed(info.lv)) * 100) + '%';
   el = document.getElementById('tapPowerView'); if (el) el.innerText = tapPower;
-  renderSeeds(); renderFarm(); renderMarket(); renderStars(); renderTasks(); renderInvite();
+  renderSeeds(); renderFarm(); renderMarket(); renderStars(); renderTasks(); renderInvite(); renderLand();
 }
 
 var tapBtn = document.getElementById('tapBtn');
@@ -570,6 +720,7 @@ if (CFStore.init) {
         adsBatch = Number(s2.adsBatch) || 0;
         nextBatch = Number(s2.nextBatch) || 0;
         channelDone = Boolean(s2.channelDone);
+        if (s2.myLand !== undefined) myLand = s2.myLand;
         channelDate = s2.channelDate || '';
         if (s2.dailyTasks) dailyTasks = s2.dailyTasks;
         if (s2.streak) streak = s2.streak;
@@ -587,3 +738,15 @@ tickEnergy();
 updateUI();
 
 window.onCrashLevelCleared = function(){ resetDailyTasksIfNeeded(); if (!dailyTasks.crashCleared) { dailyTasks.crashCleared = true; addXp(xpWithGolden(2,'crash')); updateStreakIfNeeded(); save(); updateUI(); showToast('🎁 +2 XP لمسح الكراش'); } };
+
+setInterval(function(){
+  var txt = document.getElementById('landAccum');
+  if (!txt || !myLand) return;
+  var lv = getLandLevel();
+  if (!lv) return;
+  var ms = Date.now() - (myLand.lastCollect || Date.now());
+  var acc = Math.max(0, Math.floor(ms / 60000 * lv.income));
+  txt.innerText = acc.toLocaleString();
+  var btn = document.getElementById('landCollectBtn');
+  if (btn) btn.disabled = acc < 10;
+}, 3000);

@@ -92,3 +92,5 @@ h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 1px;
 .sub-tabs button.star-tab.active { background:linear-gradient(90deg,#f59e0b,#facc15); color:#422006; border-color:#fef08a; box-shadow:0 0 12px #facc1588; font-weight:900; }
 .star-card { border-color:#facc1566; background:linear-gradient(180deg,#1a243b,#0f1c33); }
 .star-card h3 { color:#fde68a; }
+
+.nav button { font-size: 8.5px !important; padding: 6px 0 !important; }
