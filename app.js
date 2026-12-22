@@ -39,6 +39,7 @@ var adsBatch = saved ? Number(saved.adsBatch)||0 : 0;
 var nextBatch = saved ? Number(saved.nextBatch)||0 : 0;
 var channelDone = saved ? Boolean(saved.channelDone) : false;
 var channelDate = saved ? saved.channelDate||'' : '';
+var dailyTasks = saved && saved.dailyTasks ? saved.dailyTasks : { date: '', storyDone: false, socialPosts: 0, farmVisited: false, crashCleared: false, bonusClaimed: false };
 var selectedSeed = 'sprout';
 var lastTap = 0;
 
@@ -77,10 +78,20 @@ function save(){
       totalXp:totalXp, spentXp:spentXp, lastEnergyTs:lastEnergyTs,
       plots:plots, seedUnlocked:seedUnlocked, barn:barn,
       adsToday:adsToday, adsDate:adsDate, adsBatch:adsBatch, nextBatch:nextBatch,
-      channelDone:channelDone, channelDate:channelDate, energyUps:energyUps, savedAt:Date.now()
+      channelDone:channelDone, channelDate:channelDate, energyUps:energyUps, dailyTasks:dailyTasks, savedAt:Date.now()
     }));
   } catch(e){}
 }
+
+function todayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function resetDailyTasksIfNeeded(){
+  var today = todayKey();
+  if (dailyTasks.date !== today) {
+    dailyTasks = { date: today, storyDone: false, socialPosts: 0, farmVisited: false, crashCleared: false, bonusClaimed: false };
+    save();
+  }
+}
+
 function showToast(m){ if (tg && tg.showAlert) tg.showAlert(m); else alert(m); }
 function showFloating(x,y,t,c){
   var d = document.createElement('div');
@@ -247,7 +258,55 @@ function renderTasks(){
     addXp(15); save(); updateUI(); showToast('+15 XP');
   };
   tl.appendChild(c2);
-}
+
+  resetDailyTasksIfNeeded();
+  var sCard = document.createElement('div'); sCard.className = 'card';
+  sCard.innerHTML = '<div><h3>📖 نشر قصة (+5 XP)</h3><p>' + (dailyTasks.storyDone ? 'تم اليوم ✅' : 'انشر قصة تليجرام') + '</p></div><button class="blue" ' + (dailyTasks.storyDone ? 'disabled' : '') + '>' + (dailyTasks.storyDone ? 'تم' : 'نشر') + '</button>';
+  sCard.querySelector('button').onclick = function(){
+    if (dailyTasks.storyDone) return;
+    var txt = '🌱 ألعب Coin Farms! 🪙 https://t.me/Coinfarms_bot #coinfarms';
+    if (navigator.share) { navigator.share({ title: 'Coin Farms', text: txt, url: 'https://yasser963.github.io/Tap-game/' }).catch(function(){}); }
+    else if (tg && tg.openTelegramLink) { try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent('https://yasser963.github.io/Tap-game/') + '&text=' + encodeURIComponent(txt)); } catch(e){} }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(txt); }
+    dailyTasks.storyDone = true; addXp(5); save(); updateUI(); showToast('+5 XP لنشر القصة!');
+  };
+  tl.appendChild(sCard);
+
+  var socCard = document.createElement('div'); socCard.className = 'card';
+  var socDisabled = dailyTasks.socialPosts >= 3;
+  socCard.innerHTML = '<div><h3>📤 نشر سوشل ميديا (+6 XP)</h3><p>' + dailyTasks.socialPosts + '/3 اليوم • استخدم #coinfarms</p></div><button class="blue" ' + (socDisabled ? 'disabled' : '') + '>' + (socDisabled ? 'تم' : 'نشر') + '</button>';
+  socCard.querySelector('button').onclick = function(){
+    if (dailyTasks.socialPosts >= 3) return;
+    var txt = '🌱 العب Coin Farms معي! https://t.me/Coinfarms_bot #coinfarms';
+    var url = 'https://yasser963.github.io/Tap-game/';
+    if (navigator.share) { navigator.share({ title: 'Coin Farms', text: txt, url: url }).catch(function(){}); }
+    else if (tg && tg.openTelegramLink) { try { tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(txt)); } catch(e){} }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(txt); }
+    dailyTasks.socialPosts++; addXp(6); save(); updateUI(); showToast('+6 XP! (' + dailyTasks.socialPosts + '/3)');
+  };
+  tl.appendChild(socCard);
+
+  var fCard = document.createElement('div'); fCard.className = 'card';
+  fCard.innerHTML = '<div><h3>🏡 زيارة المزرعة (+2 XP)</h3><p>' + (dailyTasks.farmVisited ? 'تم اليوم ✅' : 'افتح المزرعة يومياً') + '</p></div><button class="blue" ' + (dailyTasks.farmVisited ? 'disabled' : '') + '>' + (dailyTasks.farmVisited ? 'تم' : 'زيارة') + '</button>';
+  fCard.querySelector('button').onclick = function(){ if (dailyTasks.farmVisited) return; switchView('farm'); };
+  tl.appendChild(fCard);
+
+  var crCard = document.createElement('div'); crCard.className = 'card';
+  crCard.innerHTML = '<div><h3>🧩 مسح لوحة كراش (+2 XP)</h3><p>' + (dailyTasks.crashCleared ? 'تم اليوم ✅' : 'امسح لوحة كراش كاملة') + '</p></div><button class="blue" ' + (dailyTasks.crashCleared ? 'disabled' : '') + '>' + (dailyTasks.crashCleared ? 'تم' : 'العب') + '</button>';
+  crCard.querySelector('button').onclick = function(){ if (dailyTasks.crashCleared) return; switchView('block'); };
+  tl.appendChild(crCard);
+
+  var doneCount = (dailyTasks.storyDone ? 1 : 0) + (dailyTasks.socialPosts >= 3 ? 1 : 0) + (dailyTasks.farmVisited ? 1 : 0) + (dailyTasks.crashCleared ? 1 : 0) + (channelDone ? 1 : 0);
+  var allDone = doneCount >= 5;
+  var bCard = document.createElement('div'); bCard.className = 'card';
+  if (allDone) { bCard.style.background = 'linear-gradient(90deg,#14532d,#16a34a)'; bCard.style.borderColor = '#facc15'; }
+  bCard.innerHTML = '<div><h3>🏆 مكافأة إكمال المهام (+10 XP)</h3><p>' + doneCount + '/5 اليوم' + (dailyTasks.bonusClaimed ? ' • استلمت ✅' : allDone ? ' • جاهز للاستلام!' : ' • أكمل الكل للمكافأة') + '</p></div><button class="star" ' + (allDone && !dailyTasks.bonusClaimed ? '' : 'disabled') + '>' + (dailyTasks.bonusClaimed ? 'تم' : 'استلام') + '</button>';
+  bCard.querySelector('button').onclick = function(){
+    if (!allDone || dailyTasks.bonusClaimed) return;
+    dailyTasks.bonusClaimed = true; addXp(10); save(); updateUI();
+    showToast('🏆 +10 XP مكافأة الإكمال!');
+  };
+  tl.appendChild(bCard);}
 
 function watchAd(){
   var modal = document.getElementById('adModal'), cd = document.getElementById('adCountdown'), cb = document.getElementById('closeAdBtn');
@@ -300,7 +359,7 @@ function switchView(n){
     if (views[k]) views[k].classList.toggle('active', k === n);
     if (navBtns[k]) navBtns[k].classList.toggle('active', k === n);
   });
-  if (n === 'farm') renderFarm();
+  if (n === 'farm') { renderFarm(); resetDailyTasksIfNeeded(); if (!dailyTasks.farmVisited) { dailyTasks.farmVisited = true; addXp(2); save(); updateUI(); showToast('🎁 +2 XP لزيارة المزرعة'); } }
   if (n === 'market') renderMarket();
   if (n === 'tasks') renderTasks();
   if (n === 'invite') renderInvite();
@@ -437,6 +496,7 @@ if (CFStore.init) {
         nextBatch = Number(s2.nextBatch) || 0;
         channelDone = Boolean(s2.channelDone);
         channelDate = s2.channelDate || '';
+        if (s2.dailyTasks) dailyTasks = s2.dailyTasks;
         energyUps = (typeof s2.energyUps === 'number') ? s2.energyUps : energyUps;
       }
     } catch(e){}
@@ -446,3 +506,5 @@ if (CFStore.init) {
 
 tickEnergy();
 updateUI();
+
+window.onCrashLevelCleared = function(){ resetDailyTasksIfNeeded(); if (!dailyTasks.crashCleared) { dailyTasks.crashCleared = true; addXp(2); save(); updateUI(); showToast('🎁 +2 XP لمسح الكراش'); } };
