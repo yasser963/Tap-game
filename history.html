@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كتاب التاريخ - Coin Farms</title>
+<style>
+  body{margin:0;padding:16px;background:#0b1220;color:#e2e8f0;font-family:system-ui,sans-serif;line-height:1.7}
+  h1{color:#facc15;text-align:center;font-size:20px;margin-bottom:6px}
+  .sub{text-align:center;color:#7dd3fc;font-size:12px;margin-bottom:20px}
+  .event{background:#0f1c33;border-right:4px solid #facc15;border-radius:10px;padding:12px;margin-bottom:10px}
+  .event .time{color:#64748b;font-size:11px}
+  .event .text{color:#f8fafc;font-size:14px;margin-top:4px}
+  .empty{text-align:center;color:#64748b;padding:40px;font-size:13px}
+  .back{display:block;text-align:center;color:#38bdf8;margin-top:20px;font-size:13px}
+</style>
+</head>
+<body>
+  <h1>📜 كتاب التاريخ</h1>
+  <div class="sub">أحداث Coin Farms الحية</div>
+  <div id="list"></div>
+  <div class="empty" id="empty" style="display:none">لا توجد أحداث بعد — العب وستُكتَب قصتك هنا 🌱</div>
+  <a class="back" href="./">← العودة للعبة</a>
+<script>
+function loadHistory(){
+  var events = [];
+  try {
+    var h = JSON.parse(localStorage.getItem('cf_history') || '[]');
+    events = h;
+  } catch(e) {}
+  var list = document.getElementById('list');
+  if (!events.length) { document.getElementById('empty').style.display = 'block'; return; }
+  list.innerHTML = '';
+  events.sort(function(a,b){ return b.ts - a.ts; });
+  events.slice(0, 50).forEach(function(ev){
+    var d = new Date(ev.ts);
+    var time = d.getDate()+'-'+(d.getMonth()+1)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    var div = document.createElement('div');
+    div.className = 'event';
+    div.innerHTML = '<div class="time">'+time+'</div><div class="text">'+ev.text+'</div>';
+    list.appendChild(div);
+  });
+}
+loadHistory();
+</script>
+</body>
+</html>
