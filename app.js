@@ -24,6 +24,7 @@ var score = saved ? Number(saved.score)||0 : 0;
 var tapPower = saved ? Number(saved.tapPower)||1 : 1;
 var maxEnergy = saved ? Number(saved.maxEnergy)||500 : 500;
 var energy = saved ? Math.min(Number(saved.energy)||maxEnergy, maxEnergy) : maxEnergy;
+var energyUps = (saved && typeof saved.energyUps === 'number') ? Number(saved.energyUps) : (saved ? Math.max(0, Math.round((Number(saved.maxEnergy||500)-500)/250)) : 0);
 var totalXp = saved ? Number(saved.totalXp)||0 : 0;
 var spentXp = saved ? Number(saved.spentXp)||0 : 0;
 var lastEnergyTs = saved ? Number(saved.lastEnergyTs)||Date.now() : Date.now();
@@ -37,6 +38,7 @@ var adsDate = saved ? saved.adsDate||'' : '';
 var adsBatch = saved ? Number(saved.adsBatch)||0 : 0;
 var nextBatch = saved ? Number(saved.nextBatch)||0 : 0;
 var channelDone = saved ? Boolean(saved.channelDone) : false;
+var channelDate = saved ? saved.channelDate||'' : '';
 var selectedSeed = 'sprout';
 var lastTap = 0;
 
@@ -75,7 +77,7 @@ function save(){
       totalXp:totalXp, spentXp:spentXp, lastEnergyTs:lastEnergyTs,
       plots:plots, seedUnlocked:seedUnlocked, barn:barn,
       adsToday:adsToday, adsDate:adsDate, adsBatch:adsBatch, nextBatch:nextBatch,
-      channelDone:channelDone, savedAt:Date.now()
+      channelDone:channelDone, channelDate:channelDate, energyUps:energyUps, savedAt:Date.now()
     }));
   } catch(e){}
 }
@@ -96,7 +98,7 @@ function addXp(n){
   save(); updateUI();
 }
 function getTapCost(){ return Math.floor(100*Math.pow(2.1, tapPower-1)); }
-function getEnergyCost(){ return Math.floor(500*Math.pow(2.3, Math.floor((maxEnergy-500)/250))); }
+function getEnergyCost(){ return Math.floor(500*Math.pow(2.3, Math.min(energyUps, 12))); }
 function refillCost(){ return Math.max(300, (maxEnergy-energy)*2); }
 function buySeed(key){
   var s = SEEDS[key];
@@ -198,7 +200,7 @@ function renderMarket(){
   var ut = document.createElement('div'); ut.className = 'section-title'; ut.innerText = '⚡ الترقيات (عملات)'; cm.appendChild(ut);
   var ups = [
     {t:'ترقية قوة النقرة (+1)', d:'تزيد العملات لكل نقرة', c:getTapCost(), dis:score<getTapCost(), a:function(){ score-=getTapCost(); tapPower++; if(typeof playSound==='function') playSound('money'); save(); updateUI(); }},
-    {t:'ترقية سعة الطاقة (+250)', d:'تزيد الحد الأقصى', c:getEnergyCost(), dis:score<getEnergyCost()||maxEnergy>=3000, a:function(){ score-=getEnergyCost(); maxEnergy+=250; energy=maxEnergy; if(typeof playSound==='function') playSound('money'); save(); updateUI(); }},
+    {t:'ترقية سعة الطاقة (+30)', d:'تزيد الحد الأقصى', c:getEnergyCost(), dis:score<getEnergyCost()||maxEnergy>=2000, a:function(){ score-=getEnergyCost(); maxEnergy+=30; energyUps++; energy=maxEnergy; if(typeof playSound==='function') playSound('money'); save(); updateUI(); }},
     {t:'تعبئة الطاقة فوراً', d:'تعبئة كاملة', c:refillCost(), dis:score<refillCost()||energy>=maxEnergy, a:function(){ score-=refillCost(); energy=maxEnergy; if(typeof playSound==='function') playSound('money'); save(); updateUI(); }}
   ];
   ups.forEach(function(u){
@@ -229,6 +231,7 @@ function renderTasks(){
   tl.innerHTML = '';
   var d = new Date(), today = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
   if (adsDate !== today) { adsDate = today; adsToday = 0; adsBatch = 0; nextBatch = 0; save(); }
+  if (channelDate !== today) { channelDate = today; channelDone = false; save(); }
   var now = Date.now(), st = '', dis = false;
   if (adsToday >= 9) { st = 'وصلت الحد اليومي (9/9)'; dis = true; }
   else if (nextBatch > now) { st = 'الدفعة الجاية بعد ' + Math.ceil((nextBatch-now)/60000) + ' دقيقة'; dis = true; }
@@ -237,13 +240,11 @@ function renderTasks(){
   c1.innerHTML = '<div><h3>📺 مشاهدة إعلان (+5 XP)</h3><p>'+st+'</p></div><button '+(dis?'disabled':'')+'>مشاهدة</button>';
   c1.querySelector('button').onclick = watchAd; tl.appendChild(c1);
   var c2 = document.createElement('div'); c2.className = 'card';
-  c2.innerHTML = '<div><h3>📢 الاشتراك بالقناة (+15 XP)</h3><p>'+(channelDone?'تم ✅':'اشترك ثم استلم')+'</p></div><button class="blue" '+(channelDone?'disabled':'')+'>'+(channelDone?'تم':'اشتراك')+'</button>';
+  c2.innerHTML = '<div><h3>📢 مهمة الاشتراك اليومية (+15 XP)</h3><p>'+(channelDone?'تم الاستلام اليوم ✅':'اضغط استلام للربح (تتجدد يومياً)')+'</p></div><button class="blue" '+(channelDone?'disabled':'')+'>'+(channelDone?'تم':'استلام')+'</button>';
   c2.querySelector('button').onclick = function(){
     if (channelDone) return;
-    if (tg && tg.openTelegramLink) tg.openTelegramLink(CHANNEL_LINK); else window.open(CHANNEL_LINK, '_blank');
-    setTimeout(function(){
-      if (!channelDone) { channelDone = true; addXp(15); save(); updateUI(); showToast('+15 XP'); }
-    }, 1500);
+    channelDone = true; channelDate = today;
+    addXp(15); save(); updateUI(); showToast('+15 XP');
   };
   tl.appendChild(c2);
 }
@@ -435,6 +436,8 @@ if (CFStore.init) {
         adsBatch = Number(s2.adsBatch) || 0;
         nextBatch = Number(s2.nextBatch) || 0;
         channelDone = Boolean(s2.channelDone);
+        channelDate = s2.channelDate || '';
+        energyUps = (typeof s2.energyUps === 'number') ? s2.energyUps : energyUps;
       }
     } catch(e){}
     updateUI();
