@@ -95,7 +95,7 @@ h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 1px;
 
 .nav button { font-size: 8.5px !important; padding: 6px 0 !important; }
 
-#landView { position: relative; overflow: hidden; }
+#landView { position: relative; overflow: visible; }
 .land-creature { position: absolute; font-size: 32px; pointer-events: none; z-index: 1; animation: landFloat 6s ease-in-out infinite; }
 .land-creature.tappable { pointer-events: auto; cursor: pointer; }
 .land-creature.pop { animation: landPop 0.3s ease-out; }
@@ -116,3 +116,5 @@ h1 { margin: 0; font-size: 18px; font-weight: 900; letter-spacing: 1px;
 @keyframes landCin { 0% { transform: scale(0.3); opacity: 0; } 20% { transform: scale(1.2); opacity: 1; } 30% { transform: scale(1); opacity: 1; } 80% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
 .land-particle { position: fixed; font-size: 24px; pointer-events: none; z-index: 99998; animation: landPfly 1.5s ease-out forwards; }
 @keyframes landPfly { 0% { transform: translate(0, 0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx, 50px), var(--dy, -100px)) scale(0.3); opacity: 0; } }
+
+#landView { overflow: visible !important; }

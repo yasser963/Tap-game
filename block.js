@@ -66,7 +66,7 @@
     '<div class="bc-combo-bar"><span>🔥 كومبو <b id="bcCombo">0</b></span><div class="bc-combo-fill"><div id="bcComboProgress"></div></div><span>أفضل: <b id="bcBest">0</b></span></div>' +
     '<div class="bc-grid-wrap"><div class="bc-grid" id="bcGrid" dir="ltr"></div><div class="bc-gameover" id="bcGameOver"><div class="bc-gameover-box"><h3>انتهت المساحة!</h3><p style="font-size:12px;color:#fde68a;margin:0">أعد اللوحة وحاول تفرغ الشاشة لرفع المستوى</p><button id="bcRetryBtn">إعادة المحاولة</button></div></div></div>' +
     '<div class="bc-tray" id="bcTray" dir="ltr"></div>' +
-    '<div class="bc-actions"><button class="bc-btn" id="bcResetBtn">🔄 إعادة اللوحة</button><button class="bc-btn" id="bcClearBtn">🧹 تفريغ (تجربة)</button></div>';
+    '<div class="bc-actions"><button class="bc-btn" id="bcResetBtn">🔄 إعادة اللوحة</button></div>';
   content.appendChild(view);
 
   if (typeof views !== 'undefined') views.block = view;
@@ -250,12 +250,7 @@
   }
 
   document.getElementById('bcResetBtn').onclick=function(){ grid=Array(64).fill(0); combo=0; refill(); goEl.classList.remove('open'); saveB(); render(); };
-  document.getElementById('bcClearBtn').onclick=function(){
-    var reward=xpForLevel(level); level++; skin=randomOtherSkin(skin);
-    if(typeof addXp==='function') addXp(reward);
-    if(typeof showToast==='function') showToast('تفريغ تجريبي: +'+reward+' XP');
-    grid=Array(64).fill(0); combo=0; refill(); saveB(); render();
-  };
+  
   document.getElementById('bcRetryBtn').onclick=function(){ grid=Array(64).fill(0); combo=0; refill(); goEl.classList.remove('open'); saveB(); render(); };
 
   if(window.CFStore && CFStore.init){
