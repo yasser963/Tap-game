@@ -3,7 +3,7 @@
   var WIN = window;
   var KEY_KING = 'cf_snake_king';
   var style = document.createElement('style');
-  style.textContent = '#snakeView{position:relative;padding:0;overflow:hidden;background:#0a1628}#snakeCanvas{display:block;position:absolute;inset:0;touch-action:none}#snakeHud{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:5;pointer-events:none}#snakeHud>div{background:#000c;padding:5px 10px;border-radius:10px;font-weight:900;font-size:13px;border:1px solid #facc1566}#snakeCoins{color:#facc15}#snakeKills{color:#f87171}#snakeBoard{position:absolute;top:8px;right:8px;background:#000c;border:1px solid #facc1566;border-radius:10px;padding:6px 8px;font-size:11px;color:#e2e8f0;min-width:110px;max-width:160px;z-index:5}#snakeBoard .row{display:flex;justify-content:space-between;gap:6px;padding:1px 0}#snakeBoard .row.me{color:#facc15;font-weight:900}#snakeBoard .crown{color:#facc15;margin-left:2px}#snakeAnnounce{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#000e;color:#facc15;padding:14px 24px;border-radius:16px;font-weight:900;font-size:16px;border:2px solid #facc15;z-index:99998;text-align:center;pointer-events:none;animation:snakeAnn 3.5s ease-out forwards}@keyframes snakeAnn{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}#snakeStart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,10,20,.94);z-index:15;padding:20px;text-align:center}#snakeStart h2{color:#facc15;margin:0 0 8px;font-size:22px}#snakeStart p{color:#cbd5e1;font-size:13px;margin:4px 0}#snakeStart .btn{margin-top:12px;padding:12px 28px;border-radius:12px;border:none;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-weight:900;font-size:15px;cursor:pointer;min-width:200px}#snakeStart .btn:disabled{background:#334155;color:#94a3b8;cursor:default}#snakeStart .shop{margin-top:12px;display:flex;flex-direction:column;gap:6px;width:100%;max-width:260px}#snakeStart .shop-btn{padding:9px;border-radius:10px;border:1px solid #facc1566;background:#0f1c33;color:#facc15;font-weight:900;cursor:pointer;font-size:12px}#snakeStart .shield-info{color:#38bdf8;font-size:12px;margin-top:8px;font-weight:bold}#kingBar{position:sticky;top:0;z-index:500;background:linear-gradient(90deg,#78350f,#f59e0b,#facc15,#f59e0b,#78350f);background-size:200% 100%;color:#422006;padding:5px 10px;font-weight:900;font-size:12px;text-align:center;border-bottom:2px solid #fef08a;box-shadow:0 2px 10px #facc1577;cursor:pointer;animation:kingGlow 3s linear infinite}#kingBar .crown{display:inline-block;animation:kingCrown 1s ease-in-out infinite alternate}@keyframes kingGlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}@keyframes kingCrown{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.2) rotate(5deg)}}#navSnake{font-size:8.5px!important;padding:6px 0!important}';
+  style.textContent = '#snakeView{position:relative;padding:0;overflow:hidden;background:#0a1628}#snakeCanvas{display:block;position:absolute;inset:0;touch-action:none}#snakeHud{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:5;pointer-events:none}#snakeHud>div{background:#000c;padding:5px 10px;border-radius:10px;font-weight:900;font-size:13px;border:1px solid #facc1566}#snakeCoins{color:#facc15}#snakeKills{color:#f87171}#snakeBoard{position:absolute;top:8px;right:8px;background:#000c;border:1px solid #facc1566;border-radius:10px;padding:6px 8px;font-size:11px;color:#e2e8f0;min-width:110px;max-width:160px;z-index:5}#snakeBoard .row{display:flex;justify-content:space-between;gap:6px;padding:1px 0}#snakeBoard .row.me{color:#facc15;font-weight:900}#snakeBoard .crown{color:#facc15;margin-left:2px}#snakeAnnounce{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#000e;color:#facc15;padding:10px 18px;border-radius:14px;font-weight:900;font-size:14px;border:2px solid #facc15;z-index:99998;text-align:center;pointer-events:none;animation:snakeAnn 3.5s ease-out forwards;max-width:90vw}@keyframes snakeAnn{0%{opacity:0;transform:translateX(-50%) scale(.5)}12%{opacity:1;transform:translateX(-50%) scale(1.05)}20%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0}}#snakeStart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(5,10,20,.94);z-index:15;padding:20px;text-align:center}#snakeStart h2{color:#facc15;margin:0 0 8px;font-size:22px}#snakeStart p{color:#cbd5e1;font-size:13px;margin:4px 0}#snakeStart .btn{margin-top:12px;padding:12px 28px;border-radius:12px;border:none;background:linear-gradient(90deg,#16a34a,#22c55e);color:#fff;font-weight:900;font-size:15px;cursor:pointer;min-width:200px}#snakeStart .btn:disabled{background:#334155;color:#94a3b8;cursor:default}#snakeStart .shop{margin-top:12px;display:flex;flex-direction:column;gap:6px;width:100%;max-width:260px}#snakeStart .shop-btn{padding:9px;border-radius:10px;border:1px solid #facc1566;background:#0f1c33;color:#facc15;font-weight:900;cursor:pointer;font-size:12px}#snakeStart .shield-info{color:#38bdf8;font-size:12px;margin-top:8px;font-weight:bold}#kingBar{position:sticky;top:0;z-index:500;background:linear-gradient(90deg,#78350f,#f59e0b,#facc15,#f59e0b,#78350f);background-size:200% 100%;color:#422006;padding:5px 10px;font-weight:900;font-size:12px;text-align:center;border-bottom:2px solid #fef08a;box-shadow:0 2px 10px #facc1577;cursor:pointer;animation:kingGlow 3s linear infinite}#kingBar .crown{display:inline-block;animation:kingCrown 1s ease-in-out infinite alternate}@keyframes kingGlow{0%{background-position:0% 50%}100%{background-position:200% 50%}}@keyframes kingCrown{from{transform:scale(1) rotate(-5deg)}to{transform:scale(1.2) rotate(5deg)}}#navSnake{font-size:8.5px!important;padding:6px 0!important}';
   document.head.appendChild(style);
 
   var nav = document.querySelector('.nav');
@@ -30,6 +30,13 @@
   var W = 0, H = 0, DPR = Math.min(2, WIN.devicePixelRatio || 1);
   var WORLD_W = 2400, WORLD_H = 2400, SCALE = 0.55;
   var camera = { x: WORLD_W/2, y: WORLD_H/2 };
+  var JOY_R=55, JOY_CX=0, JOY_CY=0, JOY_SIDE='right', joyActive=false, joyTouchId=null, joyDx=0, joyDy=0;
+  try{JOY_SIDE=localStorage.getItem('cf_snake_joy_side')||'right';}catch(e){}
+  function computeJoyPos(){var m=15;if(JOY_SIDE==='right')JOY_CX=W-JOY_R-m;else JOY_CX=JOY_R+m;JOY_CY=H-JOY_R-m;}
+  function inJoy(x,y){var dx=x-JOY_CX,dy=y-JOY_CY;return dx*dx+dy*dy<=JOY_R*JOY_R*2;}
+  function updateJoy(tx,ty){var dx=tx-JOY_CX,dy=ty-JOY_CY;var d=Math.sqrt(dx*dx+dy*dy);if(d<8){joyDx=0;joyDy=0;return;}joyDx=dx/d;joyDy=dy/d;}
+  function drawJoy(){if(!player||!player.alive)return;ctx.save();ctx.globalAlpha=0.35;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(JOY_CX,JOY_CY,JOY_R,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.stroke();ctx.globalAlpha=0.9;ctx.beginPath();ctx.arc(JOY_CX+joyDx*JOY_R*0.7,JOY_CY+joyDy*JOY_R*0.7,JOY_R*0.35,0,Math.PI*2);ctx.fillStyle='#facc15';ctx.fill();ctx.restore();}
+
   var snakes = [], foods = [], player = null;
   var running = false, rafId = null, lastFrame = 0, lastFrameUpdate = 0, lastSpawnTs = 0;
   var kills = 0, kingSince = 0, currentKingName = '', lastAwardAt = 0, pendingKeptCoins = 0;
@@ -39,24 +46,28 @@
   var FOOD_SIZES = [{r:4,val:1,c:.65},{r:6,val:5,c:.25},{r:9,val:20,c:.08},{r:12,val:50,c:.02}];
   var FOOD_COLORS = ['#facc15','#f59e0b','#fbbf24','#fde047'];
 
+
+  var SKINS=[{id:'green',name:'🌿 أخضر',color:'#22c55e'},{id:'red',name:'🔥 أحمر',color:'#ef4444'},{id:'blue',name:'💧 أزرق',color:'#3b82f6'},{id:'purple',name:'💜 بنفسجي',color:'#a855f7'},{id:'gold',name:'⚡ ذهبي',color:'#facc15'},{id:'cyan',name:'❄️ سماوي',color:'#06b6d4'},{id:'pink',name:'🌸 وردي',color:'#ec4899'},{id:'orange',name:'🍊 برتقالي',color:'#f97316'}];
+  function getPlayerColor(){var sid='green';try{sid=(WIN.snakeState&&WIN.snakeState.skin)||'green';}catch(e){} for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===sid) return SKINS[i].color; return SKINS[0].color;}
   function rand(a,b){ return a + Math.random()*(b-a); }
   function d2(ax,ay,bx,by){ var dx=ax-bx,dy=ay-by; return dx*dx+dy*dy; }
   function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
   function makeSnake(x,y,angle,color,name,isPlayer){
-    return {x:x,y:y,angle:angle,speed:isPlayer?2.3:1.9,radius:isPlayer?9:8,color:color,name:name,isPlayer:isPlayer,alive:true,segments:[{x:x,y:y}],length:10,sessionCoins:0,kills:0,turnRate:isPlayer?0.11:0.055,aiNextChange:0};
+    var r0=isPlayer?9:8, sp=r0*1.4, sg=[]; for(var ii=1;ii<=15;ii++) sg.push({x:x-Math.cos(angle)*sp*ii, y:y-Math.sin(angle)*sp*ii}); return {x:x,y:y,angle:angle,speed:isPlayer?2.3:1.9,radius:r0,color:color,name:name,isPlayer:isPlayer,alive:true,segments:sg,length:15,sessionCoins:0,kills:0,turnRate:isPlayer?0.08:0.05,aiNextChange:0};
   }
   function updateSnake(s){
     if(!s.alive)return;
     s.x += Math.cos(s.angle)*s.speed;
     s.y += Math.sin(s.angle)*s.speed;
     if(s.x<0||s.x>WORLD_W||s.y<0||s.y>WORLD_H){ killSnake(s); return; }
-    var spacing = s.radius * 1.4, head = s.segments[0];
-    if (d2(head.x,head.y,s.x,s.y) >= spacing*spacing){
+    var spacing = s.radius * 1.4;
+    var last = s.segments[0];
+    if(!last || d2(last.x,last.y,s.x,s.y) >= spacing*spacing){
       s.segments.unshift({x:s.x,y:s.y});
       var maxSegs = Math.max(6, Math.floor(s.length));
       while(s.segments.length > maxSegs) s.segments.pop();
-    } else { head.x=s.x; head.y=s.y; }
+    }
   }
 
   function killSnake(s){
@@ -153,34 +164,29 @@
 
   function checkCollisions(){
     for(var i=0;i<snakes.length;i++){
-      var a = snakes[i];
-      if(!a.alive) continue;
-      for(var j=0;j<snakes.length && a.alive;j++){
-        if(i === j) continue;
-        var b = snakes[j];
-        if(!b.alive) continue;
-        for(var k=2;k<b.segments.length;k++){
-          var seg = b.segments[k];
-          var rr = a.radius + b.radius;
-          if(d2(a.x,a.y,seg.x,seg.y) < rr*rr){
-            b.kills++;
-            if(b.isPlayer) kills++;
-            killSnake(a);
+      var a=snakes[i]; if(!a.alive) continue;
+      for(var j=0;j<snakes.length;j++){
+        if(i===j) continue; var b=snakes[j]; if(!b.alive) continue;
+        var hhR=a.radius+b.radius;
+        if(d2(a.x,a.y,b.x,b.y)<hhR*hhR){ killSnake(a); killSnake(b); break; }
+        for(var k=0;k<b.segments.length;k++){
+          var seg=b.segments[k], rr=a.radius+b.radius;
+          if(d2(a.x,a.y,seg.x,seg.y)<rr*rr){
+            if(a.alive){ b.kills++; if(b.isPlayer&&a!==b){ kills++; if(WIN.playSound) try{WIN.playSound('kill');}catch(e){} } killSnake(a); }
             break;
           }
         }
       }
     }
     for(var i=0;i<snakes.length;i++){
-      var s = snakes[i];
-      if(!s.alive) continue;
+      var s=snakes[i]; if(!s.alive) continue;
       for(var j=foods.length-1;j>=0;j--){
-        var f = foods[j];
-        var rr = s.radius + f.r;
-        if(d2(s.x,s.y,f.x,f.y) < rr*rr){
-          s.sessionCoins += f.val;
-          if(s.isPlayer && WIN.playSound){ try{ WIN.playSound('coin'); }catch(e){} }
-          s.length = Math.min(60, s.length + f.val*0.05 + 0.3);
+        var f=foods[j], rr=s.radius+f.r;
+        if(d2(s.x,s.y,f.x,f.y)<rr*rr){
+          s.sessionCoins+=f.val;
+          if(s.isPlayer&&WIN.playSound) try{WIN.playSound('coin');}catch(e){}
+          var gr = f.special ? 1 : (f.val>=20 ? 1 : (f.val>=5 ? 0.5 : 0.25));
+          s.length = Math.min(80, s.length + gr);
           foods.splice(j,1);
         }
       }
@@ -239,6 +245,7 @@
     canvas.width = W * DPR; canvas.height = H * DPR;
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(DPR,0,0,DPR,0,0);
+    computeJoyPos();
   }
 
   function render(){
@@ -288,36 +295,33 @@
       if(!s.alive) continue;
       drawSnake(s);
     }
+    drawJoy();
   }
 
   function drawSnake(s){
-    var sx = (s.x - camera.x)*SCALE + W/2, sy = (s.y - camera.y)*SCALE + H/2;
-    var r = s.radius * SCALE; if(r < 3) r = 3;
+    var sx=(s.x-camera.x)*SCALE+W/2, sy=(s.y-camera.y)*SCALE+H/2;
+    var r=s.radius*SCALE; if(r<3) r=3;
     for(var i=s.segments.length-1;i>=0;i--){
-      var seg = s.segments[i];
-      var gx = (seg.x - camera.x)*SCALE + W/2, gy = (seg.y - camera.y)*SCALE + H/2;
-      if(gx < -r*2 || gx > W+r*2 || gy < -r*2 || gy > H+r*2) continue;
-      var t = i / Math.max(1, s.segments.length);
-      var rr = r * (1 - t*0.35);
-      ctx.beginPath(); ctx.arc(gx,gy,rr,0,Math.PI*2);
-      ctx.fillStyle = s.color; ctx.fill();
-      ctx.beginPath(); ctx.arc(gx - rr*0.3, gy - rr*0.3, rr*0.5, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fill();
+      var seg=s.segments[i]; var gx=(seg.x-camera.x)*SCALE+W/2, gy=(seg.y-camera.y)*SCALE+H/2;
+      if(gx<-r*2||gx>W+r*2||gy<-r*2||gy>H+r*2) continue;
+      var t=i/Math.max(1,s.segments.length); var rr=r*(1-t*0.30);
+      ctx.beginPath(); ctx.arc(gx,gy,rr,0,Math.PI*2); ctx.fillStyle=s.color; ctx.fill();
+      ctx.beginPath(); ctx.arc(gx-rr*0.3,gy-rr*0.3,rr*0.5,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,0.2)'; ctx.fill();
     }
-    var er = r*0.35, ed = r*0.5;
+    ctx.beginPath(); ctx.arc(sx,sy,r,0,Math.PI*2); ctx.fillStyle=s.color; ctx.fill();
+    ctx.beginPath(); ctx.arc(sx-r*0.3,sy-r*0.3,r*0.5,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.fill();
+    var er=r*0.35, ed=r*0.5;
     for(var e=-1;e<=1;e+=2){
-      var ex = sx + Math.cos(s.angle + Math.PI/2*e)*ed;
-      var ey = sy + Math.sin(s.angle + Math.PI/2*e)*ed;
-      ctx.beginPath(); ctx.arc(ex,ey,er,0,Math.PI*2); ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.beginPath(); ctx.arc(ex + Math.cos(s.angle)*er*0.6, ey + Math.sin(s.angle)*er*0.6, er*0.5, 0, Math.PI*2); ctx.fillStyle = '#000'; ctx.fill();
+      var ex=sx+Math.cos(s.angle+Math.PI/2*e)*ed; var ey=sy+Math.sin(s.angle+Math.PI/2*e)*ed;
+      ctx.beginPath(); ctx.arc(ex,ey,er,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill();
+      ctx.beginPath(); ctx.arc(ex+Math.cos(s.angle)*er*0.6,ey+Math.sin(s.angle)*er*0.6,er*0.5,0,Math.PI*2); ctx.fillStyle='#000'; ctx.fill();
     }
-    if(s.isPlayer || r > 3){
-      ctx.fillStyle = s.isPlayer ? '#fef08a' : '#ffffff';
-      ctx.font = 'bold ' + Math.max(10, Math.floor(r*1.2)) + 'px system-ui';
-      ctx.textAlign = 'center';
-      ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
-      var ny = sy - r*2.2;
-      ctx.strokeText(s.name, sx, ny); ctx.fillText(s.name, sx, ny);
+    if(s.isPlayer||r>3){
+      ctx.fillStyle=s.isPlayer?'#fef08a':'#ffffff';
+      ctx.font='bold '+Math.max(10,Math.floor(r*1.2))+'px system-ui'; ctx.textAlign='center';
+      ctx.strokeStyle='#000'; ctx.lineWidth=3;
+      var ny=sy-r*2.2;
+      ctx.strokeText(s.name,sx,ny); ctx.fillText(s.name,sx,ny);
     }
   }
 
@@ -339,33 +343,34 @@
     board.innerHTML = html;
   }
 
-  var touchTarget = null, isTouching = false;
   function onStart(e){
-    if(!player || !player.alive) return;
-    e.preventDefault(); isTouching = true; updateTouch(e);
+    if(!player||!player.alive) return;
+    var t=e.touches?e.touches[0]:e;
+    var rc=canvas.getBoundingClientRect();
+    var tx=t.clientX-rc.left, ty=t.clientY-rc.top;
+    if(inJoy(tx,ty)){ e.preventDefault(); joyActive=true; joyTouchId=e.touches?t.identifier:null; updateJoy(tx,ty); }
   }
   function onMove(e){
-    if(!isTouching || !player || !player.alive) return;
-    e.preventDefault(); updateTouch(e);
+    if(!joyActive||!player||!player.alive) return; e.preventDefault();
+    var t=null;
+    if(e.touches){for(var i=0;i<e.touches.length;i++) if(e.touches[i].identifier===joyTouchId){t=e.touches[i];break;}}
+    else t=e;
+    if(!t) return;
+    var rc=canvas.getBoundingClientRect();
+    updateJoy(t.clientX-rc.left, t.clientY-rc.top);
   }
-  function onEnd(){ isTouching = false; touchTarget = null; }
-  function updateTouch(e){
-    if(!player || !player.alive) return;
-    var rect = canvas.getBoundingClientRect();
-    var cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
-    var cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
-    touchTarget = { x: (cx - W/2)/SCALE + camera.x, y: (cy - H/2)/SCALE + camera.y };
-  }
+  function onEnd(){ joyActive=false; joyTouchId=null; }
   function updatePlayerAngle(){
-    if(!player || !player.alive || !touchTarget) return;
-    var tgt = Math.atan2(touchTarget.y - player.y, touchTarget.x - player.x);
-    var d = tgt - player.angle;
-    while(d > Math.PI) d -= Math.PI*2;
-    while(d < -Math.PI) d += Math.PI*2;
-    var mt = player.turnRate;
-    if(d > mt) d = mt;
-    if(d < -mt) d = -mt;
-    player.angle += d;
+    if(!player||!player.alive||!joyActive) return;
+    if(joyDx===0 && joyDy===0) return;
+    var tgt=Math.atan2(joyDy, joyDx);
+    var d=tgt-player.angle;
+    while(d>Math.PI) d-=Math.PI*2;
+    while(d<-Math.PI) d+=Math.PI*2;
+    var mt=player.turnRate;
+    if(d>mt) d=mt;
+    if(d<-mt) d=-mt;
+    player.angle+=d;
   }
 
   function loop(ts){
@@ -417,7 +422,7 @@
     if(WIN.updateUI) WIN.updateUI();
     startEl.style.display = 'none';
     snakes = []; foods = []; kills = 0; kingSince = 0; currentKingName = '';
-    player = makeSnake(WORLD_W/2, WORLD_H/2, 0, PLAYER_COLOR, (WIN.user && WIN.user.first_name) || 'أنت', true);
+    player = makeSnake(WORLD_W/2, WORLD_H/2, 0, getPlayerColor(), (WIN.user && WIN.user.first_name) || 'أنت', true);
     snakes.push(player);
     for(var i=0;i<24;i++) spawnBot();
     spawnFood(150);
@@ -444,7 +449,7 @@
       WIN.score -= 10;
       if(WIN.save) WIN.save();
       if(WIN.updateUI) WIN.updateUI();
-      player = makeSnake(WORLD_W/2, WORLD_H/2, rand(0,Math.PI*2), PLAYER_COLOR, (WIN.user && WIN.user.first_name) || 'أنت', true);
+      player = makeSnake(WORLD_W/2, WORLD_H/2, rand(0,Math.PI*2), getPlayerColor(), (WIN.user && WIN.user.first_name) || 'أنت', true);
       player.sessionCoins = keptCoins || 0;
       pendingKeptCoins = 0;
       snakes.push(player);
@@ -477,17 +482,18 @@
       '<p style="color:#facc15;font-weight:900">👑 ملك اللعبة = الأكثر عملات!</p>' +
       '<p style="color:#94a3b8;font-size:11px">دخول: 100 عملة • إعادة: 10 عملة • عند الموت يسقط 70%</p>';
     if(sAct) html += '<p class="shield-info">🛡️ الدرع نشط — متبقي ' + Math.floor(sRem/60) + 'س ' + (sRem%60) + 'د</p>';
-    html += '<button class="btn" id="snakePlayBtn" ' + ((WIN.score||0) < 100 ? 'disabled' : '') + '>' + ((WIN.score||0) < 100 ? 'تحتاج 100 عملة' : '🚀 العب (100 عملة)') + '</button>';
-    html += '<div class="shop">';
-    if(!sAct){
-      html += '<button class="shop-btn" id="s3">🛡️ درع 3 ساعات — 15⭐ (تجريبي)</button>';
-      html += '<button class="shop-btn" id="s24">🛡️ درع 24 ساعة — 50⭐ (تجريبي)</button>';
-    } else {
-      html += '<p style="color:#38bdf8;font-size:12px">🛡️ كل موت = -10 دقائق من الدرع</p>';
-    }
+    var curSk='green'; try{curSk=(WIN.snakeState&&WIN.snakeState.skin)||'green';}catch(e){}
+    html += '<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:280px;margin:8px 0">';
+    for(var si=0;si<SKINS.length;si++){var sk=SKINS[si]; html += '<button data-skin="'+sk.id+'" style="width:36px;height:36px;border-radius:8px;border:2px solid '+(sk.id===curSk?'#facc15':'#334155')+';background:'+sk.color+';cursor:pointer;padding:0" title="'+sk.name+'"></button>';}
     html += '</div>';
+    html += '<button id="joySideBtn" style="margin:4px 0 8px;padding:7px 14px;border-radius:10px;border:1px solid #facc1566;background:#0f1c33;color:#facc15;font-weight:bold;font-size:12px;cursor:pointer">🎮 التحكم: '+(JOY_SIDE==='right'?'يمين':'يسار')+'</button>';
+    html += '<button class="btn" id="snakePlayBtn" ' + ((WIN.score||0) < 100 ? 'disabled' : '') + '>' + ((WIN.score||0) < 100 ? 'تحتاج 100 عملة' : '🚀 العب (100 عملة)') + '</button>';
+
     startEl.innerHTML = html;
     document.getElementById('snakePlayBtn').onclick = startGame;
+    var sks=startEl.querySelectorAll('[data-skin]');
+    for(var sj=0;sj<sks.length;sj++){(function(btn){btn.onclick=function(){var ns=btn.getAttribute('data-skin');if(WIN.snakeState)WIN.snakeState.skin=ns;else WIN.snakeState={skin:ns};if(WIN.save)WIN.save();showStartScreen();};})(sks[sj]);}
+    var jsb=document.getElementById('joySideBtn'); if(jsb) jsb.onclick=function(){JOY_SIDE=(JOY_SIDE==='right'?'left':'right');try{localStorage.setItem('cf_snake_joy_side',JOY_SIDE);}catch(e){} computeJoyPos(); showStartScreen();};
     var b3 = document.getElementById('s3');
     if(b3) b3.onclick = function(){
       if(confirm('شراء درع 3 ساعات بـ 15⭐ (تجريبي)?')){

@@ -57,6 +57,7 @@
   }
 
   var sounds = {
+    kill: function(){ tone(180, 0.3, 'sawtooth', 0.14, 0, 60); noise(0.2, 0.12, 300, 'lowpass', 0); tone(90, 0.4, 'sine', 0.1, 0.08, 45); },
     coin: function () {
       var now = Date.now(); if (now - lastCoin < 55) return; lastCoin = now;
       tone(988, 0.07, 'triangle', 0.11, 0);
