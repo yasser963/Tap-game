@@ -28,6 +28,7 @@ var energyUps = (saved && typeof saved.energyUps === 'number') ? Number(saved.en
 var totalXp = saved ? Number(saved.totalXp)||0 : 0;
 var spentXp = saved ? Number(saved.spentXp)||0 : 0;
 var lastEnergyTs = saved ? Number(saved.lastEnergyTs)||Date.now() : Date.now();
+var snakeState = saved && saved.snakeState ? saved.snakeState : { shieldUntil: 0, shieldType: '', bestScore: 0, totalKills: 0 };
 var myLand = saved && saved.myLand ? saved.myLand : null;
 var plots = saved && Array.isArray(saved.plots) && saved.plots.length===9
   ? saved.plots
@@ -721,6 +722,7 @@ if (CFStore.init) {
         nextBatch = Number(s2.nextBatch) || 0;
         channelDone = Boolean(s2.channelDone);
         if (s2.myLand !== undefined) myLand = s2.myLand;
+        if (s2.snakeState) snakeState = s2.snakeState;
         channelDate = s2.channelDate || '';
         if (s2.dailyTasks) dailyTasks = s2.dailyTasks;
         if (s2.streak) streak = s2.streak;
