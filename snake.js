@@ -71,7 +71,22 @@
     ctx.beginPath(); ctx.arc(joyBX+joyKX, joyBY+joyKY, JOY_KNOB, 0, Math.PI*2); ctx.fill();
     ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.stroke();
     ctx.restore();
-  }  function updateSnake(s){
+  }  var BOT_NAMES = ['أحمد','محمد','علي','يوسف','حسن','حسين','زينب','مريم','سارة','نور','ليلى','رنا','كرار','حيدر','جعفر','باقر','مصطفى','عمر','خالد','فهد','سلطان','تركي','ناصر','سلمان'];
+  var BOT_COLORS = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#06b6d4','#84cc16','#f97316','#a855f7'];
+  var PLAYER_COLOR = '#22c55e';
+  var FOOD_SIZES = [{r:4,val:1,c:.65},{r:6,val:5,c:.25},{r:9,val:20,c:.08},{r:12,val:50,c:.02}];
+  var FOOD_COLORS = ['#facc15','#f59e0b','#fbbf24','#fde047'];
+  var SKINS = [{id:'green',name:'🌿 أخضر',color:'#22c55e'},{id:'red',name:'🔥 أحمر',color:'#ef4444'},{id:'blue',name:'💧 أزرق',color:'#3b82f6'},{id:'purple',name:'💜 بنفسجي',color:'#a855f7'},{id:'gold',name:'⚡ ذهبي',color:'#facc15'},{id:'cyan',name:'❄️ سماوي',color:'#06b6d4'},{id:'pink',name:'🌸 وردي',color:'#ec4899'},{id:'orange',name:'🍊 برتقالي',color:'#f97316'}];
+  function getPlayerColor(){ var sid='green'; try{ sid=(WIN.snakeState&&WIN.snakeState.skin)||'green'; }catch(e){} for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===sid) return SKINS[i].color; return SKINS[0].color; }
+  function rand(a,b){ return a + Math.random()*(b-a); }
+  function d2(ax,ay,bx,by){ var dx=ax-bx, dy=ay-by; return dx*dx+dy*dy; }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function makeSnake(x,y,angle,color,name,isPlayer){
+    var r0=isPlayer?9:8, sp=r0*1.4, sg=[];
+    for(var ii=1;ii<=15;ii++) sg.push({x:x-Math.cos(angle)*sp*ii, y:y-Math.sin(angle)*sp*ii});
+    return {x:x,y:y,angle:angle,speed:isPlayer?2.3:1.9,radius:r0,color:color,name:name,isPlayer:isPlayer,alive:true,segments:sg,length:15,sessionCoins:0,kills:0,turnRate:isPlayer?0.13:0.05,aiNextChange:0};
+  }
+  function updateSnake(s){
     if(!s.alive)return;
     s.x += Math.cos(s.angle)*s.speed;
     s.y += Math.sin(s.angle)*s.speed;
@@ -537,8 +552,7 @@
   function initReady(){
     if(!canvas || !ctx) return;
     if(view.offsetWidth > 0) resize();
-    showStartScreen();
-    renderKingBar();
+    try{ showStartScreen(); renderKingBar(); }catch(e){}
     canvas.addEventListener('touchstart', onStart, {passive:false});
     canvas.addEventListener('touchmove', onMove, {passive:false});
     canvas.addEventListener('touchend', onEnd, {passive:false});
@@ -553,8 +567,8 @@
   var origSwitch = WIN.switchView;
   if(typeof origSwitch === 'function'){
     WIN.switchView = function(n){
-      if(n !== 'snake' && running) stopGame();
-      origSwitch(n);
+      try{ if(n !== 'snake' && running) stopGame(); }catch(e){ running=false; }
+      try{ origSwitch(n); }catch(e){}
       if(n === 'snake'){
         resize();
         if(!running) showStartScreen();
