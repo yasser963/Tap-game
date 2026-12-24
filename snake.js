@@ -30,33 +30,48 @@
   var W = 0, H = 0, DPR = Math.min(2, WIN.devicePixelRatio || 1);
   var WORLD_W = 2400, WORLD_H = 2400, SCALE = 0.55;
   var camera = { x: WORLD_W/2, y: WORLD_H/2 };
-  var JOY_R=55, JOY_CX=0, JOY_CY=0, JOY_SIDE='right', joyActive=false, joyTouchId=null, joyDx=0, joyDy=0;
-  try{JOY_SIDE=localStorage.getItem('cf_snake_joy_side')||'right';}catch(e){}
-  function computeJoyPos(){var m=15;if(JOY_SIDE==='right')JOY_CX=W-JOY_R-m;else JOY_CX=JOY_R+m;JOY_CY=H-JOY_R-m;}
-  function inJoy(x,y){var dx=x-JOY_CX,dy=y-JOY_CY;return dx*dx+dy*dy<=JOY_R*JOY_R*2;}
-  function updateJoy(tx,ty){var dx=tx-JOY_CX,dy=ty-JOY_CY;var d=Math.sqrt(dx*dx+dy*dy);if(d<8){joyDx=0;joyDy=0;return;}joyDx=dx/d;joyDy=dy/d;}
-  function drawJoy(){if(!player||!player.alive)return;ctx.save();ctx.globalAlpha=0.35;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(JOY_CX,JOY_CY,JOY_R,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.stroke();ctx.globalAlpha=0.9;ctx.beginPath();ctx.arc(JOY_CX+joyDx*JOY_R*0.7,JOY_CY+joyDy*JOY_R*0.7,JOY_R*0.35,0,Math.PI*2);ctx.fillStyle='#facc15';ctx.fill();ctx.restore();}
+    var JOY_R=60, JOY_KNOB=JOY_R*0.40, JOY_DEAD=0.12;
+  var joyActive=false, joyTouchId=null;
+  var joyBX=0, joyBY=0, joyKX=0, joyKY=0, joyDx=0, joyDy=0;
 
-  var snakes = [], foods = [], player = null;
-  var running = false, rafId = null, lastFrame = 0, lastFrameUpdate = 0, lastSpawnTs = 0;
-  var kills = 0, kingSince = 0, currentKingName = '', lastAwardAt = 0, pendingKeptCoins = 0;
-  var BOT_NAMES = ['أحمد','محمد','علي','يوسف','حسن','حسين','زينب','مريم','سارة','نور','ليلى','رنا','كرار','حيدر','جعفر','باقر','مصطفى','عمر','خالد','فهد','سلطان','تركي','ناصر','سلمان'];
-  var BOT_COLORS = ['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#06b6d4','#84cc16','#f97316','#a855f7'];
-  var PLAYER_COLOR = '#22c55e';
-  var FOOD_SIZES = [{r:4,val:1,c:.65},{r:6,val:5,c:.25},{r:9,val:20,c:.08},{r:12,val:50,c:.02}];
-  var FOOD_COLORS = ['#facc15','#f59e0b','#fbbf24','#fde047'];
-
-
-  var SKINS=[{id:'green',name:'🌿 أخضر',color:'#22c55e'},{id:'red',name:'🔥 أحمر',color:'#ef4444'},{id:'blue',name:'💧 أزرق',color:'#3b82f6'},{id:'purple',name:'💜 بنفسجي',color:'#a855f7'},{id:'gold',name:'⚡ ذهبي',color:'#facc15'},{id:'cyan',name:'❄️ سماوي',color:'#06b6d4'},{id:'pink',name:'🌸 وردي',color:'#ec4899'},{id:'orange',name:'🍊 برتقالي',color:'#f97316'}];
-  function getPlayerColor(){var sid='green';try{sid=(WIN.snakeState&&WIN.snakeState.skin)||'green';}catch(e){} for(var i=0;i<SKINS.length;i++) if(SKINS[i].id===sid) return SKINS[i].color; return SKINS[0].color;}
-  function rand(a,b){ return a + Math.random()*(b-a); }
-  function d2(ax,ay,bx,by){ var dx=ax-bx,dy=ay-by; return dx*dx+dy*dy; }
-  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-  function makeSnake(x,y,angle,color,name,isPlayer){
-    var r0=isPlayer?9:8, sp=r0*1.4, sg=[]; for(var ii=1;ii<=15;ii++) sg.push({x:x-Math.cos(angle)*sp*ii, y:y-Math.sin(angle)*sp*ii}); return {x:x,y:y,angle:angle,speed:isPlayer?2.3:1.9,radius:r0,color:color,name:name,isPlayer:isPlayer,alive:true,segments:sg,length:15,sessionCoins:0,kills:0,turnRate:isPlayer?0.08:0.05,aiNextChange:0};
+  function beginJoy(tx,ty){
+    var m=JOY_R+8;
+    if(tx<m) tx=m;
+    if(tx>W-m) tx=W-m;
+    if(ty<m) ty=m;
+    if(ty>H-m) ty=H-m;
+    joyBX=tx; joyBY=ty; joyKX=0; joyKY=0; joyDx=0; joyDy=0;
+    joyActive=true;
   }
-  function updateSnake(s){
+  function setJoyFromTouch(tx,ty){
+    var dx=tx-joyBX, dy=ty-joyBY;
+    var d=Math.sqrt(dx*dx+dy*dy);
+    var maxR=JOY_R*1.15;
+    if(d>maxR){ dx=dx/d*maxR; dy=dy/d*maxR; d=maxR; }
+    joyKX=dx; joyKY=dy;
+    if(d<JOY_R*JOY_DEAD){ joyDx=0; joyDy=0; return; }
+    joyDx=dx/d; joyDy=dy/d;
+  }
+  function drawJoy(){
+    if(!joyActive||!player||!player.alive) return;
+    ctx.save();
+    // الحلقة الخارجية
+    ctx.globalAlpha=0.28; ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.arc(joyBX,joyBY,JOY_R,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha=0.85; ctx.strokeStyle='#facc15'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(joyBX,joyBY,JOY_R,0,Math.PI*2); ctx.stroke();
+    // خط الاتجاه
+    if(joyDx!==0||joyDy!==0){
+      ctx.globalAlpha=0.55; ctx.strokeStyle='#22c55e'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(joyBX,joyBY);
+      ctx.lineTo(joyBX+joyDx*JOY_R, joyBY+joyDy*JOY_R); ctx.stroke();
+    }
+    // المقبض
+    ctx.globalAlpha=0.95; ctx.fillStyle='#facc15';
+    ctx.beginPath(); ctx.arc(joyBX+joyKX, joyBY+joyKY, JOY_KNOB, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.stroke();
+    ctx.restore();
+  }  function updateSnake(s){
     if(!s.alive)return;
     s.x += Math.cos(s.angle)*s.speed;
     s.y += Math.sin(s.angle)*s.speed;
@@ -245,7 +260,6 @@
     canvas.width = W * DPR; canvas.height = H * DPR;
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     ctx.setTransform(DPR,0,0,DPR,0,0);
-    computeJoyPos();
   }
 
   function render(){
@@ -343,23 +357,35 @@
     board.innerHTML = html;
   }
 
+  function findTouch(e){
+    if(!e.touches) return e;
+    for(var i=0;i<e.touches.length;i++) if(e.touches[i].identifier===joyTouchId) return e.touches[i];
+    return null;
+  }
   function onStart(e){
     if(!player||!player.alive) return;
+    e.preventDefault();
     var t=e.touches?e.touches[0]:e;
     var rc=canvas.getBoundingClientRect();
     var tx=t.clientX-rc.left, ty=t.clientY-rc.top;
-    if(inJoy(tx,ty)){ e.preventDefault(); joyActive=true; joyTouchId=e.touches?t.identifier:null; updateJoy(tx,ty); }
+    if(joyActive) return;
+    joyTouchId = e.touches ? t.identifier : null;
+    beginJoy(tx,ty);
   }
   function onMove(e){
-    if(!joyActive||!player||!player.alive) return; e.preventDefault();
-    var t=null;
-    if(e.touches){for(var i=0;i<e.touches.length;i++) if(e.touches[i].identifier===joyTouchId){t=e.touches[i];break;}}
-    else t=e;
-    if(!t) return;
+    if(!joyActive||!player||!player.alive) return;
+    e.preventDefault();
+    var t=findTouch(e); if(!t) return;
     var rc=canvas.getBoundingClientRect();
-    updateJoy(t.clientX-rc.left, t.clientY-rc.top);
+    setJoyFromTouch(t.clientX-rc.left, t.clientY-rc.top);
   }
-  function onEnd(){ joyActive=false; joyTouchId=null; }
+  function onEnd(e){
+    if(!joyActive) return;
+    if(e && e.touches && e.touches.length>0){
+      if(findTouch(e)) return;
+    }
+    joyActive=false; joyTouchId=null; joyDx=0; joyDy=0; joyKX=0; joyKY=0;
+  }
   function updatePlayerAngle(){
     if(!player||!player.alive||!joyActive) return;
     if(joyDx===0 && joyDy===0) return;
@@ -426,7 +452,7 @@
     snakes.push(player);
     for(var i=0;i<24;i++) spawnBot();
     spawnFood(150);
-    running = true;
+    running = true; joyActive=false; joyTouchId=null; joyDx=0; joyDy=0; joyKX=0; joyKY=0;
     lastFrame = performance.now();
     lastSpawnTs = lastFrame;
     rafId = requestAnimationFrame(loop);
@@ -486,14 +512,12 @@
     html += '<div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center;max-width:280px;margin:8px 0">';
     for(var si=0;si<SKINS.length;si++){var sk=SKINS[si]; html += '<button data-skin="'+sk.id+'" style="width:36px;height:36px;border-radius:8px;border:2px solid '+(sk.id===curSk?'#facc15':'#334155')+';background:'+sk.color+';cursor:pointer;padding:0" title="'+sk.name+'"></button>';}
     html += '</div>';
-    html += '<button id="joySideBtn" style="margin:4px 0 8px;padding:7px 14px;border-radius:10px;border:1px solid #facc1566;background:#0f1c33;color:#facc15;font-weight:bold;font-size:12px;cursor:pointer">🎮 التحكم: '+(JOY_SIDE==='right'?'يمين':'يسار')+'</button>';
     html += '<button class="btn" id="snakePlayBtn" ' + ((WIN.score||0) < 100 ? 'disabled' : '') + '>' + ((WIN.score||0) < 100 ? 'تحتاج 100 عملة' : '🚀 العب (100 عملة)') + '</button>';
 
     startEl.innerHTML = html;
     document.getElementById('snakePlayBtn').onclick = startGame;
     var sks=startEl.querySelectorAll('[data-skin]');
     for(var sj=0;sj<sks.length;sj++){(function(btn){btn.onclick=function(){var ns=btn.getAttribute('data-skin');if(WIN.snakeState)WIN.snakeState.skin=ns;else WIN.snakeState={skin:ns};if(WIN.save)WIN.save();showStartScreen();};})(sks[sj]);}
-    var jsb=document.getElementById('joySideBtn'); if(jsb) jsb.onclick=function(){JOY_SIDE=(JOY_SIDE==='right'?'left':'right');try{localStorage.setItem('cf_snake_joy_side',JOY_SIDE);}catch(e){} computeJoyPos(); showStartScreen();};
     var b3 = document.getElementById('s3');
     if(b3) b3.onclick = function(){
       if(confirm('شراء درع 3 ساعات بـ 15⭐ (تجريبي)?')){
